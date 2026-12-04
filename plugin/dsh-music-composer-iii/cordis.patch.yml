@@ -1,0 +1,5 @@
+- insert:
+    - id: music-composer-iii
+      name: dsh-music-composer-iii
+      config:
+        hostUrl: !!js process.env.MC3_HOST || 'http://127.0.0.1:4317'

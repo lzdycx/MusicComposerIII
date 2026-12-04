@@ -1,0 +1,9 @@
+# 构建产物与安装包（体积大、可重新生成）
+/target
+/output
+
+# 编辑器 / 系统杂物
+.DS_Store
+Thumbs.db
+*.log
+

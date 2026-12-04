@@ -1,0 +1,11 @@
+[package]
+name = "mc-render"
+version = "0.1.13"
+edition = "2021"
+description = "Music Composer III — 离线合成渲染为 WAV（纯 Rust，无依赖）"
+
+[dependencies]
+mc-core = { path = "../mc-core" }
+mc-agent = { path = "../mc-agent" }
+mc-compose = { path = "../mc-compose" }
+symphonia = { version = "0.5", default-features = false, features = ["mp3"] }

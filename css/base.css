@@ -1,0 +1,296 @@
+/* ============================================================
+   Music Composer III — base.css
+   主题变量 / 重置 / 通用控件（按钮、下拉、滑杆、输入框）
+   ============================================================ */
+
+:root {
+  --font: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SF Mono", Menlo, monospace;
+  --r: 6px;
+  --r-sm: 4px;
+  --h-menubar: 36px;
+  --h-transport: 54px;
+  --h-status: 24px;
+  --mute: #ffb020;
+  --solo: #3ddc97;
+  --rec: #ff4d5e;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-0: #0d0f13;
+  --bg-1: #14171c;
+  --bg-2: #1a1e25;
+  --bg-3: #232832;
+  --bg-4: #2e3442;
+  --bg-5: #3b4254;
+  --line: #2a2f3a;
+  --line-2: #1f232b;
+  --text: #e6e9ef;
+  --text-2: #a4acbb;
+  --text-3: #6c7586;
+  --accent: #6e8bff;
+  --accent-2: #93a8ff;
+  --accent-bg: rgba(110, 139, 255, 0.18);
+  --playhead: #ffd166;
+  --ok: #3ddc97;
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --thumb: #e6e9ef;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg-0: #cfd5df;
+  --bg-1: #f3f5f8;
+  --bg-2: #e8ecf1;
+  --bg-3: #ffffff;
+  --bg-4: #dde2ea;
+  --bg-5: #c9d0dc;
+  --line: #c6cdd8;
+  --line-2: #dce1e9;
+  --text: #1b2130;
+  --text-2: #4d5669;
+  --text-3: #8791a3;
+  --accent: #4662e6;
+  --accent-2: #3350d6;
+  --accent-bg: rgba(70, 98, 230, 0.13);
+  --playhead: #e08a00;
+  --ok: #16a865;
+  --shadow: 0 12px 34px rgba(30, 40, 70, 0.22), 0 2px 6px rgba(30, 40, 70, 0.14);
+  --thumb: #ffffff;
+}
+
+/* ---------- 重置 ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  font: 12px/1.45 var(--font);
+  color: var(--text);
+  background: var(--bg-0);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; margin: 0; }
+button { cursor: pointer; }
+[hidden] { display: none !important; }
+:focus { outline: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+canvas { display: block; touch-action: none; }
+b { font-weight: 700; }
+
+/* ---------- 图标 ---------- */
+.ic {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+:root[data-theme="dark"] .only-light,
+:root[data-theme="light"] .only-dark { display: none; }
+
+/* ---------- 工具类 ---------- */
+.flex1 { flex: 1 1 0; min-width: 0; }
+.vsep { width: 1px; height: 18px; background: var(--line); flex: none; margin: 0 3px; }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
+  color: var(--text);
+  white-space: nowrap;
+  flex: none;
+  transition: background 0.12s, border-color 0.12s;
+}
+.btn:hover { background: var(--bg-4); }
+.btn:active { background: var(--bg-5); }
+.btn.sm { height: 24px; padding: 0 8px; gap: 5px; }
+.btn.sm .ic { width: 14px; height: 14px; }
+.btn .caret { width: 11px; height: 11px; margin-left: -2px; opacity: 0.7; }
+.btn.primary { background: var(--accent); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.1); }
+.btn.danger { background: var(--rec); border-color: transparent; color: #fff; font-weight: 600; }
+.btn.danger:hover { filter: brightness(1.1); }
+.btn.ghost { background: transparent; }
+.btn.ghost:hover { background: var(--bg-4); }
+.btn:disabled { opacity: 0.4; pointer-events: none; }
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-2);
+  transition: background 0.12s, color 0.12s;
+}
+.icon-btn:hover { background: var(--bg-4); color: var(--text); }
+.icon-btn:active { background: var(--bg-5); }
+.icon-btn.on { background: var(--accent-bg); color: var(--accent-2); }
+.icon-btn.sm { width: 24px; height: 24px; }
+.icon-btn.sm .ic { width: 15px; height: 15px; }
+.icon-btn:disabled { opacity: 0.32; pointer-events: none; }
+
+/* ---------- 下拉选择 ---------- */
+select {
+  height: 24px;
+  padding: 0 20px 0 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background-color: var(--bg-3);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238790a2' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 6px center;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+select:hover { border-color: var(--bg-5); }
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-2);
+  flex: none;
+  white-space: nowrap;
+}
+.field .ic { width: 14px; height: 14px; }
+.field-lbl { font-size: 11px; }
+
+/* ---------- 文本 / 数字输入 ---------- */
+input[type="text"], input[type="number"], input[type="search"] {
+  height: 26px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
+  color: var(--text);
+  -webkit-user-select: text;
+  user-select: text;
+  min-width: 0;
+}
+input[type="text"]:focus, input[type="number"]:focus, input[type="search"]:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-bg);
+  outline: none;
+}
+input[type="number"]::-webkit-inner-spin-button { opacity: 0.5; }
+input::placeholder { color: var(--text-3); }
+
+/* ---------- 滑杆 ---------- */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 16px;
+  min-width: 0;
+  background: transparent;
+  cursor: pointer;
+  --fill: 50%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--fill), var(--bg-5) var(--fill));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.12);
+}
+input[type="range"]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--bg-5); }
+input[type="range"]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent); }
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--thumb);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+input[type="range"]:focus-visible { outline: none; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent-bg), 0 0 0 1px var(--accent); }
+
+/* ---------- 复选框 ---------- */
+.check { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); cursor: pointer; white-space: nowrap; }
+.check input { width: 14px; height: 14px; accent-color: var(--accent); margin: 0; cursor: pointer; }
+
+/* ---------- 分段切换 ---------- */
+.seg {
+  display: flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--r);
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+}
+.seg-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.seg-btn .ic { width: 14px; height: 14px; }
+.seg-btn:hover { color: var(--text); }
+.seg-btn.on { background: var(--bg-4); color: var(--text); font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25); }
+
+/* ---------- 键帽 ---------- */
+kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 5px;
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  background: var(--bg-3);
+  color: var(--text-2);
+  font: 600 10.5px/1.5 var(--mono);
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* ---------- 原生滚动条（侧栏、对话框、混音台） ---------- */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg-5); border-radius: 5px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* ---------- 动画 ---------- */
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+@keyframes pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

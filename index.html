@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Composer III · 编曲工作站</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<script>
+  // 尽早应用上次使用的主题，避免加载时闪烁
+  try {
+    var p = JSON.parse(localStorage.getItem('mc3.prefs') || '{}');
+    if (p.theme === 'light' || p.theme === 'dark') document.documentElement.dataset.theme = p.theme;
+  } catch (e) {}
+</script>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ====================== 菜单栏 ====================== -->
+  <header class="menubar" id="menubar">
+    <div class="brand">
+      <span class="brand-logo"><svg class="ic"><use href="#i-note"/></svg></span>
+      <span class="brand-name">Music Composer <b>III</b></span>
+    </div>
+    <nav class="menus" id="menus" aria-label="主菜单">
+      <button class="menu-btn" data-menu="file">文件</button>
+      <button class="menu-btn" data-menu="edit">编辑</button>
+      <button class="menu-btn" data-menu="view">视图</button>
+      <button class="menu-btn" data-menu="track">轨道</button>
+      <button class="menu-btn" data-menu="transport">走带</button>
+      <button class="menu-btn" data-menu="tools">工具</button>
+      <button class="menu-btn" data-menu="agent">智能体</button>
+      <button class="menu-btn" data-menu="help">帮助</button>
+    </nav>
+    <div class="project-box">
+      <input id="projectName" class="project-name" type="text" spellcheck="false" autocomplete="off" maxlength="40"
+             aria-label="工程名称" data-tip="工程名称" data-desc="点击即可修改">
+      <span id="saveState" class="save-state" data-tip="自动保存" data-desc="工程会自动保存在本机浏览器中"></span>
+    </div>
+    <div class="menubar-right">
+      <button class="icon-btn" data-cmd="edit.undo"><svg class="ic"><use href="#i-undo"/></svg></button>
+      <button class="icon-btn" data-cmd="edit.redo"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <i class="vsep"></i>
+      <button class="icon-btn" data-cmd="view.browser"><svg class="ic"><use href="#i-panelLeft"/></svg></button>
+      <button class="icon-btn" data-cmd="view.inspector"><svg class="ic"><use href="#i-panelRight"/></svg></button>
+      <button class="icon-btn" data-cmd="view.agent" data-tip="编曲 Agent (F8)" data-desc="独立作曲 / 辅助润色 / 指定音轨编辑"><svg class="ic"><use href="#i-wand"/></svg></button>
+      <button class="icon-btn" data-cmd="view.theme">
+        <svg class="ic only-dark"><use href="#i-sun"/></svg><svg class="ic only-light"><use href="#i-moon"/></svg>
+      </button>
+      <button class="icon-btn" data-cmd="help.shortcuts"><svg class="ic"><use href="#i-help"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ====================== 走带控制栏 ====================== -->
+  <div class="transport" id="transport">
+    <div class="tgroup">
+      <button class="tbtn" data-cmd="transport.toStart"><svg class="ic"><use href="#i-toStart"/></svg></button>
+      <button class="tbtn tbtn-play" data-cmd="transport.toggle">
+        <svg class="ic ic-play"><use href="#i-play"/></svg><svg class="ic ic-pause"><use href="#i-pause"/></svg>
+      </button>
+      <button class="tbtn" data-cmd="transport.stop"><svg class="ic"><use href="#i-stop"/></svg></button>
+      <button class="tbtn tbtn-rec" data-cmd="transport.record"><svg class="ic"><use href="#i-record"/></svg></button>
+    </div>
+    <div class="tgroup">
+      <button class="tbtn tbtn-toggle" data-cmd="transport.loop"><svg class="ic"><use href="#i-loop"/></svg></button>
+      <button class="tbtn tbtn-toggle" data-cmd="transport.metronome"><svg class="ic"><use href="#i-metronome"/></svg></button>
+    </div>
+
+    <div class="lcd" id="lcd">
+      <div class="lcd-cell lcd-pos" data-tip="播放位置" data-desc="小节 . 拍 . 十六分音符">
+        <span class="lcd-val" id="lcdPos">1.1.1</span><span class="lcd-lbl">小节 · 拍 · 分</span>
+      </div>
+      <div class="lcd-cell lcd-time" data-tip="播放时间">
+        <span class="lcd-val dim" id="lcdTime">00:00.00</span><span class="lcd-lbl">时间</span>
+      </div>
+      <i class="lcd-sep"></i>
+      <div class="lcd-cell lcd-bpm" id="bpmBox" data-tip="速度 (BPM)" data-desc="上下拖动或滚动滚轮调整，双击可直接输入">
+        <span class="lcd-val" id="lcdBpm">120</span><span class="lcd-lbl">速度 BPM</span>
+      </div>
+      <button class="lcd-tap" id="btnTap" data-tip="敲击测速" data-desc="跟着节拍连续点击，自动算出速度">TAP</button>
+      <i class="lcd-sep"></i>
+      <div class="lcd-cell" data-tip="拍号">
+        <select class="lcd-select" id="selTimeSig" aria-label="拍号"></select><span class="lcd-lbl">拍号</span>
+      </div>
+      <div class="lcd-cell" data-tip="调式" data-desc="决定音阶高亮、音阶锁定与和弦面板的内容">
+        <span class="lcd-key">
+          <select class="lcd-select" id="selKey" aria-label="主音"></select>
+          <select class="lcd-select" id="selScale" aria-label="音阶"></select>
+        </span>
+        <span class="lcd-lbl">调 · 音阶</span>
+      </div>
+    </div>
+
+    <span class="flex1"></span>
+
+    <div class="tgroup master" data-tip="主输出音量">
+      <svg class="ic"><use href="#i-volume"/></svg>
+      <input type="range" id="masterVol" min="0" max="1" step="0.01" aria-label="主输出音量">
+      <div class="master-meter" id="masterMeter" aria-hidden="true">
+        <div class="mm-bar"><i></i></div>
+        <div class="mm-bar"><i></i></div>
+      </div>
+      <span class="master-db" id="masterDb">0.0 dB</span>
+    </div>
+  </div>
+
+  <!-- ====================== 工作区 ====================== -->
+  <div class="workspace" id="workspace">
+
+    <!-- 左侧：素材库 -->
+    <aside class="side-panel" id="browser" aria-label="素材库">
+      <div class="side-head">
+        <div class="seg" id="browserTabs" role="tablist">
+          <button class="seg-btn on" data-tab="inst" role="tab"><svg class="ic"><use href="#i-piano"/></svg>乐器</button>
+          <button class="seg-btn" data-tab="chord" role="tab"><svg class="ic"><use href="#i-chord"/></svg>和弦</button>
+          <button class="seg-btn" data-tab="groove" role="tab"><svg class="ic"><use href="#i-drum"/></svg>节奏</button>
+        </div>
+      </div>
+      <div class="side-body" id="browserBody"></div>
+      <div class="side-foot" id="browserFoot"></div>
+    </aside>
+
+    <!-- 中间：编排区 + 编辑器 -->
+    <main class="center" id="center">
+
+      <!-- 空状态：还没有新建 / 打开工程时，这里只有欢迎页，不显示编排区与钢琴卷帘 -->
+      <div class="welcome" id="welcome" hidden>
+        <div class="welcome-card">
+          <div class="welcome-logo"><svg class="ic"><use href="#i-note"/></svg></div>
+          <h1>Music Composer <b>III</b></h1>
+          <p class="welcome-sub">先新建或打开一个工程，编排区与钢琴卷帘才会出现。</p>
+          <div class="welcome-actions">
+            <button class="btn primary welcome-primary" id="welcomeNew"><svg class="ic"><use href="#i-fileNew"/></svg>新建工程<kbd>Ctrl+N</kbd></button>
+            <button class="btn" id="welcomeOpen"><svg class="ic"><use href="#i-folder"/></svg>打开工程<kbd>Ctrl+O</kbd></button>
+            <button class="btn" id="welcomeLibrary"><svg class="ic"><use href="#i-layers"/></svg>从资料库打开</button>
+            <button class="btn" id="welcomeDemo"><svg class="ic"><use href="#i-play"/></svg>载入演示「雨后城市」</button>
+          </div>
+          <button class="welcome-resume" id="welcomeResume" hidden></button>
+          <div class="welcome-tips">
+            <span>从左侧素材库挑一个乐器开始</span>
+            <span class="welcome-dot">·</span>
+            <span>或让右侧编曲助手直接作曲</span>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel" id="arrange" aria-label="编排区">
+        <div class="panel-head">
+          <span class="panel-title"><svg class="ic"><use href="#i-layers"/></svg>编排</span>
+          <button class="btn sm" data-cmd="track.add"><svg class="ic"><use href="#i-plus"/></svg>添加轨道</button>
+          <label class="field" data-tip="片段吸附" data-desc="移动、缩放片段时对齐到的网格"><svg class="ic"><use href="#i-magnet"/></svg>
+            <select id="arrSnap" aria-label="片段吸附">
+              <option value="bar">小节</option>
+              <option value="beat">拍</option>
+              <option value="grid">跟随卷帘网格</option>
+              <option value="off">关闭</option>
+            </select>
+          </label>
+          <span class="panel-hint">双击空白处新建片段 · 双击片段进入编辑 · Ctrl+拖动复制</span>
+          <span class="flex1"></span>
+          <div class="zoom-group">
+            <button class="icon-btn sm" id="arrZoomOut" data-tip="缩小时间轴" data-desc="也可以 Ctrl + 滚轮"><svg class="ic"><use href="#i-zoomOut"/></svg></button>
+            <button class="icon-btn sm" id="arrZoomIn" data-tip="放大时间轴" data-desc="也可以 Ctrl + 滚轮"><svg class="ic"><use href="#i-zoomIn"/></svg></button>
+            <button class="icon-btn sm" id="arrZoomFit" data-tip="显示整首乐曲"><svg class="ic"><use href="#i-fit"/></svg></button>
+          </div>
+        </div>
+        <div class="arr-body" id="arrBody">
+          <div class="arr-corner"><span>轨道</span><span class="arr-count" id="arrCount"></span></div>
+          <div class="cv-wrap arr-ruler"><canvas id="arrRuler"></canvas></div>
+          <div class="gap-cell"></div>
+
+          <div class="arr-headers" id="arrHeadersWrap"><div class="arr-headers-in" id="arrHeaders"></div></div>
+          <div class="cv-wrap arr-grid"><canvas id="arrGrid"></canvas></div>
+          <div class="sb" id="arrVScroll"></div>
+
+          <div class="gap-cell"></div>
+          <div class="sb" id="arrHScroll"></div>
+          <div class="gap-cell"></div>
+
+          <div class="playhead" id="arrPlayhead"></div>
+        </div>
+      </section>
+
+      <div class="splitter" id="splitter" data-tip="拖动调整上下区域大小" data-desc="双击恢复默认"></div>
+
+      <section class="panel" id="bottom" aria-label="编辑器">
+        <div class="panel-head" id="bottomHead">
+          <div class="tabs" id="bottomTabs" role="tablist">
+            <button class="tab on" data-tab="pianoroll" role="tab"><svg class="ic"><use href="#i-piano"/></svg>钢琴卷帘</button>
+            <button class="tab" data-tab="mixer" role="tab"><svg class="ic"><use href="#i-sliders"/></svg>混音台</button>
+          </div>
+
+          <div class="pr-toolbar" id="prToolbar">
+            <div class="tool-group" role="radiogroup" aria-label="编辑工具">
+              <button class="icon-btn tool" data-cmd="tool.select"><svg class="ic"><use href="#i-cursor"/></svg></button>
+              <button class="icon-btn tool" data-cmd="tool.draw"><svg class="ic"><use href="#i-pencil"/></svg></button>
+              <button class="icon-btn tool" data-cmd="tool.erase"><svg class="ic"><use href="#i-eraser"/></svg></button>
+              <button class="icon-btn tool" data-cmd="tool.slice"><svg class="ic"><use href="#i-scissors"/></svg></button>
+              <button class="icon-btn tool" data-cmd="tool.mute"><svg class="ic"><use href="#i-mute"/></svg></button>
+            </div>
+            <i class="vsep"></i>
+            <label class="field" data-tip="吸附网格" data-desc="音符对齐的最小单位；按住 Alt 可临时关闭吸附"><svg class="ic"><use href="#i-magnet"/></svg>
+              <select id="prSnap" aria-label="吸附网格"></select>
+            </label>
+            <label class="field" data-tip="新音符长度" data-desc="用画笔或双击添加音符时的默认时值"><span class="field-lbl">长度</span>
+              <select id="prLen" aria-label="新音符长度"></select>
+            </label>
+            <label class="field" data-tip="和弦画笔" data-desc="一次点击画出整个和弦"><svg class="ic"><use href="#i-chord"/></svg>
+              <select id="prChord" aria-label="和弦画笔"></select>
+            </label>
+            <i class="vsep"></i>
+            <button class="icon-btn" data-cmd="view.scaleHL"><svg class="ic"><use href="#i-scale"/></svg></button>
+            <button class="icon-btn" data-cmd="view.scaleLock"><svg class="ic"><use href="#i-lock"/></svg></button>
+            <button class="icon-btn" data-cmd="view.ghost"><svg class="ic"><use href="#i-layers"/></svg></button>
+            <button class="icon-btn" data-cmd="view.follow"><svg class="ic"><use href="#i-follow"/></svg></button>
+            <i class="vsep"></i>
+            <button class="btn sm" data-cmd="note.quantize"><svg class="ic"><use href="#i-grid"/></svg>量化</button>
+            <button class="btn sm" id="btnNoteTools" data-tip="音符处理" data-desc="人性化、连奏、断奏、反向、倒影…"><svg class="ic"><use href="#i-wand"/></svg>处理<svg class="ic caret"><use href="#i-chevronDown"/></svg></button>
+            <button class="icon-btn" data-cmd="transport.typing"><svg class="ic"><use href="#i-keyboard"/></svg></button>
+          </div>
+
+          <span class="flex1"></span>
+          <div class="pr-pitch-hint" id="prPitchHint" hidden></div>
+          <div class="clip-info" id="prClipInfo"></div>
+          <div class="zoom-group" id="prZoomGroup">
+            <button class="icon-btn sm" data-cmd="view.zoomOut"><svg class="ic"><use href="#i-zoomOut"/></svg></button>
+            <button class="icon-btn sm" data-cmd="view.zoomIn"><svg class="ic"><use href="#i-zoomIn"/></svg></button>
+            <button class="icon-btn sm" data-cmd="view.zoomFit"><svg class="ic"><use href="#i-fit"/></svg></button>
+          </div>
+          <button class="icon-btn sm" data-cmd="view.maximize">
+            <svg class="ic ic-max"><use href="#i-maximize"/></svg><svg class="ic ic-min"><use href="#i-minimize"/></svg>
+          </button>
+        </div>
+
+        <!-- 钢琴卷帘 -->
+        <div class="pr-body" id="pianoroll">
+          <div class="pr-corner" id="prCorner" data-tip="当前调式" data-desc="在顶部走带栏修改"></div>
+          <div class="cv-wrap pr-ruler"><canvas id="prRuler"></canvas></div>
+          <div class="gap-cell"></div>
+
+          <div class="cv-wrap pr-keys"><canvas id="prKeys"></canvas></div>
+          <div class="cv-wrap pr-grid">
+            <canvas id="prGrid"></canvas>
+            <div class="pr-empty" id="prEmpty" hidden></div>
+          </div>
+          <div class="sb" id="prVScroll"></div>
+
+          <div class="pr-vel-label">
+            <span class="pvl-title">力度</span>
+            <span class="pvl-val" id="prVelVal"></span>
+            <span class="pvl-scale"><i>127</i><i>64</i><i>1</i></span>
+          </div>
+          <div class="cv-wrap pr-vel"><canvas id="prVel"></canvas></div>
+          <div class="gap-cell"></div>
+
+          <div class="gap-cell"></div>
+          <div class="sb" id="prHScroll"></div>
+          <div class="gap-cell"></div>
+
+          <div class="playhead" id="prPlayhead"></div>
+        </div>
+
+        <!-- 混音台 -->
+        <div class="mixer" id="mixer" hidden></div>
+      </section>
+    </main>
+
+    <!-- 右侧：属性面板 -->
+    <aside class="side-panel right" id="inspector" aria-label="属性面板">
+      <div class="side-head"><span class="side-title"><svg class="ic"><use href="#i-sliders"/></svg>属性</span></div>
+      <div class="side-body" id="inspectorBody"></div>
+    </aside>
+
+    <!-- 右侧：编曲助手（会话式面板；本地 Rust 主机提供作曲引擎、润色、指定音轨编辑与可选的大模型路由） -->
+    <aside class="side-panel right agent-panel" id="agent" aria-label="编曲助手">
+      <div class="side-head agent-head">
+        <span class="side-title agent-title"><svg class="ic"><use href="#i-wand"/></svg>编曲助手</span>
+        <span class="agent-dot" id="agentDot"></span>
+        <span class="flex1"></span>
+        <button class="icon-btn sm" id="agentReset" data-tip="重置上下文" data-desc="清空对话记录与待应用结果，开始新的会话"><svg class="ic"><use href="#i-refresh"/></svg></button>
+        <button class="icon-btn sm" id="agentSettings" data-tip="Agent 设置" data-desc="模型档案、接口、默认模式、网关信息"><svg class="ic"><use href="#i-sliders"/></svg></button>
+        <button class="icon-btn sm" data-cmd="view.agent" data-tip="收起面板" data-key="F8"><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="side-body agent-body" id="agentBody">
+        <div class="agent-topbar">
+          <button class="agent-model" id="agentModelChip" type="button" data-tip="当前大模型" data-desc="点击切换模型档案（与 DSH 同一份清单，Key 自动复用）"><svg class="ic"><use href="#i-sliders"/></svg><span id="agentModelName">本地引擎</span><svg class="ic chev"><use href="#i-chevronDown"/></svg></button>
+          <span class="agent-turn-hint" id="agentTurnHint">新会话</span>
+        </div>
+        <div class="agent-ws" id="agentWs" hidden></div>
+
+        <div class="agent-transcript" id="agentLog" aria-live="polite"></div>
+        <div class="agent-live" id="agentLiveBadge" hidden></div>
+
+        <div class="agent-preview" id="agentPreview" hidden>
+          <div class="insp-head">待应用结果 <span class="insp-badge" id="agentPreviewBadge"></span></div>
+          <div class="agent-summary" id="agentSummary"></div>
+          <div class="agent-diff" id="agentDiff"></div>
+          <div class="btn-row">
+            <button class="btn sm primary" id="agentAccept">接受</button>
+            <button class="btn sm" id="agentReject">拒绝</button>
+            <button class="btn sm" id="agentExport" data-tip="选择文件夹，保存 MIDI / WAV / MP3">导出…</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-composer agent-simple">
+        <textarea id="agentBrief" class="agent-brief" rows="3"
+          placeholder="想做什么？例如：写一首 30 秒的爵士钢琴曲 / 给低音加一点律动 / 把鼓换成 trap / 整体降两个半音"></textarea>
+        <div class="agent-send">
+          <span class="agent-hint" id="agentSendHint">Ctrl+Enter 发送</span>
+          <button class="btn sm" id="agentCancel" disabled>停止</button>
+          <button class="btn sm primary agent-send-btn" id="agentRun" data-tip="发送 (Ctrl+Enter)" data-desc="结果先预览，接受后才写入工程"><svg class="ic"><use href="#i-arrowUp"/></svg><span id="agentRunLabel">发送</span></button>
+        </div>
+      </div>
+      <div class="side-foot agent-foot" id="agentFoot">正在连接本地主机…</div>
+    </aside>
+  </div>
+
+  <!-- ====================== 状态栏 ====================== -->
+  <footer class="statusbar" id="statusbar">
+    <span class="st-hint" id="stHint"></span>
+    <span class="flex1"></span>
+    <span class="st-item" id="stCursor"></span>
+    <span class="st-item" id="stSel"></span>
+    <span class="st-item st-badge" id="stTyping" hidden>键盘演奏 开</span>
+    <span class="st-item" id="stAudio"><i class="dot"></i><span>音频待启动</span></span>
+  </footer>
+</div>
+
+<!-- 菜单、对话框、提示等浮层的挂载点 -->
+<div id="overlay-root"></div>
+
+<script src="js/icons.js"></script>
+<script src="js/core.js"></script>
+<script src="js/instruments.js"></script>
+<script src="js/timbres.js"></script>
+<script src="js/sampler.js"></script>
+<script src="js/store.js"></script>
+<script src="js/vendor/lame.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/midi.js"></script>
+<script src="js/widgets.js"></script>
+<script src="js/pianoroll.js"></script>
+<script src="js/arrange.js"></script>
+<script src="js/mixer.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/commands.js"></script>
+<script src="js/agent.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

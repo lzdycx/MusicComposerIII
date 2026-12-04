@@ -1,0 +1,9 @@
+[package]
+name = "mc-core"
+version = "0.1.13"
+edition = "2021"
+description = "Music Composer III — 乐理、乐谱数据模型、校验与格式转换"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

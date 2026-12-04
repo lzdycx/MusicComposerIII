@@ -1,0 +1,32 @@
+{
+  "name": "dsh-music-composer-iii",
+  "version": "0.1.0",
+  "description": "Music Composer III 的 DeepSeek Harness 插件：把本机 Rust 主机的 19 个 music_* 工具（作曲 / 润色 / 指定音轨编辑 / 和声 / 渲染 / 导出）接入 DSH，常驻作曲提示词与 music-composer 技能",
+  "type": "module",
+  "main": "index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": ["*.mjs", "cordis.patch.yml", "README.md"],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22",
+    "dsh": ">=0.2.1-rc.2 <0.2.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": "0.2.1-rc.2",
+    "@deepseek-ai/schemastery": "~3.18.5"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": { "optional": true },
+    "@deepseek-ai/schemastery": { "optional": true }
+  }
+}

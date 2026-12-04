@@ -1,0 +1,12 @@
+[package]
+name = "mc-setup"
+version = "0.1.13"
+edition = "2021"
+description = "Music Composer III 安装程序：把程序、界面与全量音色库安装到本机并创建快捷方式"
+
+[[bin]]
+name = "music-composer-iii-setup"
+path = "src/main.rs"
+
+[dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }

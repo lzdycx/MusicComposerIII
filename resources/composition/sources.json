@@ -1,0 +1,176 @@
+{
+  "ni_future_house": {
+    "title": "How to make future house music",
+    "publisher": "Native Instruments",
+    "url": "https://blog.native-instruments.com/future-house-music/",
+    "takeaway": "可记忆旋律、切分低音、和弦节奏与鼓的分层共同建立Future House；教程中的效果链不是本应用已实现能力。"
+  },
+  "ni_tropical_house": {
+    "title": "How to make a tropical house track",
+    "publisher": "Native Instruments",
+    "url": "https://blog.native-instruments.com/tropical-house/",
+    "takeaway": "柔底鼓、木槌或钢鼓色彩与旋律性短句是可选方向，电子舞曲不必只用锯齿主奏。"
+  },
+  "omt_sentence": {
+    "title": "The sentence",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/sentence",
+    "takeaway": "呈示与继续功能、动机重复和缩减；用于乐句设计，不是所有曲风的固定八小节要求。"
+  },
+  "omt_period": {
+    "title": "The period",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/period.html",
+    "takeaway": "前后句通过相似材料和不同终止强度建立问答。"
+  },
+  "omt_function": {
+    "title": "Harmonic functions",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/harmonicFunctions.html",
+    "takeaway": "主、前属、属功能适合解释功能调性中的稳定、推进和回归。"
+  },
+  "omt_cadence": {
+    "title": "Classical cadence types",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/cadenceTypes.html",
+    "takeaway": "区分半终止与正格终止；不把每次和弦更换都当作乐句终止。"
+  },
+  "omt_syncopation": {
+    "title": "Syncopation in pop/rock music",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/syncopation.html",
+    "takeaway": "切分的听感依赖节拍背景，提前进入和跨越重拍是不同手段。"
+  },
+  "omt_pop": {
+    "title": "Harmony in pop/rock music",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/popRockHarmony.html",
+    "takeaway": "流行摇滚可采用循环、调式及布鲁斯组织，不能只用古典功能进行衡量。"
+  },
+  "omt_scales": {
+    "title": "Collections and Scales",
+    "publisher": "Open Music Theory",
+    "url": "https://openmusictheory.github.io/scales2.html",
+    "takeaway": "音高集合与音阶提供材料；集合本身不等于文化风格。"
+  },
+  "ableton_contour": {
+    "title": "Creating Melodies 1: Contour",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/creating-melodies-1-contour",
+    "takeaway": "同时设计上行下行、级进跳进和旋律高点；这些是启发式方法而非硬约束。"
+  },
+  "ableton_arc": {
+    "title": "Dramatic Arc",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/dramatic-arc",
+    "takeaway": "材料介绍、张力积累、高潮与释放可组织时间；氛围和极简等风格未必需要此弧线。"
+  },
+  "ableton_subtractive": {
+    "title": "Arranging as a Subtractive Process",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/arranging-as-a-subtractive-process",
+    "takeaway": "通过删减层次形成段落对比；应用转化为写谱前规划各段出入场，不执行破坏性删轨。"
+  },
+  "ableton_mutation": {
+    "title": "Creating Variation 2: Mutation Over Generations",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/creating-variation-2-mutation-over-generations",
+    "takeaway": "逐次改变少量特征，在保留关联的同时发展重复材料。"
+  },
+  "ableton_unique": {
+    "title": "Unique Events",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/unique-events",
+    "takeaway": "稀少的一次性音乐事件打破可预测循环；不应每处都制造惊奇。"
+  },
+  "ableton_linear": {
+    "title": "Programming Beats 2: Linear Drumming",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/programming-beats-2-linear-drumming",
+    "takeaway": "不同鼓件交替可形成连续的组合节奏；真实鼓手肢体限制与电子编程应区分。"
+  },
+  "ableton_forms": {
+    "title": "Common Forms 1: Elements of Song Form",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/common-forms-1-elements-of-song-form",
+    "takeaway": "以主歌、副歌及连接材料的不同功能组织作品，而非机械复制同一循环。"
+  },
+  "ableton_silence": {
+    "title": "Silence and Noise",
+    "publisher": "Ableton / Dennis DeSantis",
+    "url": "https://makingmusic.ableton.com/silence-and-noise",
+    "takeaway": "休止与噪声也能承担结构作用；噪声不是任何空隙都必须填的材料。"
+  },
+  "berklee_motif": {
+    "title": "Writing Melodies: 3 Simple Tools",
+    "publisher": "Berklee Online / Andrea Stolpe",
+    "url": "https://online.berklee.edu/takenote/simple-tools-for-better-melodies/",
+    "takeaway": "用动机、可辨认重复及节奏/休止/音区对比建立旋律记忆。"
+  },
+  "vsl_violin": {
+    "title": "Violin — Sound characteristics and combinations",
+    "publisher": "Vienna Symphonic Library Academy",
+    "url": "https://www.vsl.co.at/academy/strings/violin",
+    "takeaway": "弦乐音色与弦、奏法和组合有关；固定 GM 采样不能等同完整演奏法。"
+  },
+  "vsl_flute": {
+    "title": "Concert flute — Registers and sound combinations",
+    "publisher": "Vienna Symphonic Library Academy",
+    "url": "https://www.vsl.co.at/academy/woodwinds/concert-flute",
+    "takeaway": "长笛低区容易被覆盖，上区穿透增强；配器需考虑音区与背景厚度。"
+  },
+  "vsl_oboe": {
+    "title": "Oboe — Sound characteristics and combinations",
+    "publisher": "Vienna Symphonic Library Academy",
+    "url": "https://www.vsl.co.at/academy/woodwinds/oboe",
+    "takeaway": "双簧管不同音区的厚度和穿透感不同，可作为独奏或木管色彩。"
+  },
+  "yamaha_latin": {
+    "title": "Exploring Latin Rhythms",
+    "publisher": "Yamaha / Jerry Kovarsky",
+    "url": "https://hub.yamaha.com/keyboards/k-how-to/exploring-latin-rhythms/",
+    "takeaway": "区分 bossa 伴奏与 salsa montuno；clave 方向、切分、根五低音与分解和弦需协作。"
+  },
+  "yamaha_jazz": {
+    "title": "Jazz Guitar for Beginners",
+    "publisher": "Yamaha",
+    "url": "https://hub.yamaha.com/music-educators/instruments/guitars-education/jazz-guitar-for-beginners/",
+    "takeaway": "精简和弦配置仍可表达和声，三七音与延伸音、独立低音有不同职责。"
+  },
+  "ni_dnb": {
+    "title": "How to produce a drum and bass track",
+    "publisher": "Native Instruments / Tim Cant",
+    "url": "https://blog.native-instruments.com/drum-and-bass/",
+    "takeaway": "快速碎拍、军鼓支点、低音与层次安排；本文插件和商业循环不属于本应用能力。"
+  },
+  "ni_trap": {
+    "title": "How to make a trap beat",
+    "publisher": "Native Instruments / Tim Cant",
+    "url": "https://blog.native-instruments.com/how-to-make-a-trap-beat/",
+    "takeaway": "半拍骨架、深低音、局部踩镲滚奏和稀疏旋律；不照搬教程旋律或商业素材。"
+  },
+  "ni_electronic": {
+    "title": "How to make electronic music: the ultimate guide",
+    "publisher": "Native Instruments",
+    "url": "https://blog.native-instruments.com/electronic-music/",
+    "takeaway": "区分速度与半拍听感，编曲、音色选择和电平平衡需要共同服务主题。"
+  },
+  "omt_hypermeter": {
+    "title": "Hypermeter",
+    "publisher": "Open Music Theory / Brian Jarvis",
+    "url": "https://viva.pressbooks.pub/openmusictheory/chapter/hypermeter2/",
+    "takeaway": "小节可组成更高层级的周期，四小节常见但并非普遍；规律周期允许有意扩展或重释。"
+  },
+  "ableton_bars": {
+    "title": "Bars — Learning Music",
+    "publisher": "Ableton",
+    "url": "https://learningmusic.ableton.com/make-beats/bars.html",
+    "takeaway": "以小节组织多拍节奏型，可通过两小节鼓型理解循环长度和强拍位置。"
+  },
+  "ableton_swing": {
+    "title": "Get That Swing: Drum Programming Tips",
+    "publisher": "Ableton",
+    "url": "https://www.ableton.com/en/blog/get-swing-drum-programming-tips/",
+    "takeaway": "力度、swing和微时值变化能令鼓型更有生命力；人性化不等于随意改变整个节奏骨架。"
+  }
+}

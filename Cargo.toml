@@ -1,0 +1,7 @@
+[workspace]
+resolver = "2"
+members = ["crates/mc-core", "crates/mc-store", "crates/mc-compose", "crates/mc-agent", "crates/mc-render", "crates/mc-midi", "crates/mc-host", "crates/mc-setup"]
+
+[profile.release]
+opt-level = 3
+debug = false

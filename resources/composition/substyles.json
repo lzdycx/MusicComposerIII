@@ -1,0 +1,1157 @@
+{
+  "future_bounce": {
+    "genre": "edm",
+    "title": "旋律型 Future House / Future Bounce",
+    "aliases": [
+      "future house",
+      "future bounce",
+      "未来浩室",
+      "弹跳浩室"
+    ],
+    "sources": [
+      "ni_future_house",
+      "ableton_contour"
+    ],
+    "rules": [
+      "以原创、可哼唱的hook为核心，短拨奏与低音切分形成弹跳；不默认锯齿/五度音色叠满。",
+      "轻键盘或拨弦呈示主题，高潮通过主题回归、音区与回应层改变；第二次高潮须有有意的变奏而非原样复制。",
+      "底鼓、拍手或军鼓、开闭镲、辅助打击分工，鼓句尾和撤拍服从旋律呼吸。"
+    ],
+    "featured": true,
+    "option_label": "Future Bounce",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "mallet"
+    ]
+  },
+  "tropical_house": {
+    "genre": "edm",
+    "title": "Tropical House / 热带浩室",
+    "aliases": [
+      "tropical house",
+      "tropical",
+      "热带浩室",
+      "热带舞曲"
+    ],
+    "sources": [
+      "ni_tropical_house",
+      "ableton_linear"
+    ],
+    "rules": [
+      "柔和底鼓搭配沙锤、边击或轻手鼓；让切分推动身体，不用全程强硬军鼓堆积。",
+      "木槌、钢鼓、吉他、笛类可以成为主角，但选一项清晰身份而非所有热带标签同时出现。",
+      "break与高潮分享动机，改变伴奏密度、音区与进入时机；不用大音量冒充能量变化。"
+    ],
+    "featured": true,
+    "option_label": "Tropical House",
+    "instrument_roles": [
+      "mallet",
+      "guitar",
+      "wind"
+    ]
+  },
+  "deep_house": {
+    "genre": "edm",
+    "title": "Deep House",
+    "aliases": [
+      "deep house",
+      "深度浩室"
+    ],
+    "sources": [
+      "ni_electronic",
+      "omt_pop"
+    ],
+    "rules": [
+      "暖键盘的切分和弦与低音互锁，保留中低频空间。",
+      "轻拍手、边击和镲尾音构成细节，不强制大型主奏。",
+      "小循环中通过撤去或错位一个伴奏层推进，避免每次八小节都做巨大drop。"
+    ],
+    "featured": false,
+    "option_label": "Deep House",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "melodic_house": {
+    "genre": "edm",
+    "title": "Melodic / Progressive House",
+    "aliases": [
+      "melodic house",
+      "progressive house",
+      "旋律浩室",
+      "渐进浩室"
+    ],
+    "sources": [
+      "ni_future_house",
+      "ableton_arc"
+    ],
+    "rules": [
+      "长线旋律与分解动机共享主题轮廓，保持各自音区。",
+      "渐进增加角色与呼应，break可用柔键盘或拨弦呈示主题。",
+      "高潮扩大旋律与和声配置，保留底鼓低音清晰度，不把全轨加倍当发展。"
+    ],
+    "featured": false,
+    "option_label": "Melodic / Progressive House",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "future_bass": {
+    "genre": "edm",
+    "title": "Future Bass",
+    "aliases": [
+      "future bass",
+      "未来贝斯"
+    ],
+    "sources": [
+      "ni_electronic",
+      "omt_syncopation"
+    ],
+    "rules": [
+      "半拍重心和切分和弦可作为起点，不自动四拍底鼓。",
+      "主奏回答和弦空隙，鼓与低音用长短和休止形成呼吸。",
+      "本工具只支持固定采样，不能冒称实时滤波摆动与压缩侧链；用音长、力度与分段表达近似。"
+    ],
+    "featured": false,
+    "option_label": "Future Bass",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "garage": {
+    "genre": "edm",
+    "title": "UK Garage / 2-Step",
+    "aliases": [
+      "uk garage",
+      "2-step",
+      "2 step",
+      "英式车库",
+      "车库舞曲"
+    ],
+    "sources": [
+      "omt_syncopation",
+      "ableton_linear"
+    ],
+    "rules": [
+      "缺省可从两步切分与短促军鼓重心出发，不用整曲四踩模板。",
+      "短音和弦、贝斯与细镲的切分互相让位，微时差不能破坏稳定脉搏。",
+      "句尾少量镲/边击回应主奏，稀疏段与密集段保留同一律动身份。"
+    ],
+    "featured": false,
+    "option_label": "UK Garage / 2-Step",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "house": {
+    "genre": "edm",
+    "title": "House",
+    "aliases": [
+      "house",
+      "浩室"
+    ],
+    "sources": [
+      "ableton_linear",
+      "ni_electronic"
+    ],
+    "rules": [
+      "可从四拍底鼓与反拍镲建立稳定舞步，再用贝斯切分形成推动。",
+      "短和弦刺击与主题留空互相呼应，不把所有弱拍同时占满。",
+      "变奏先改打击、和弦时值或入口；不必每次循环都更换主旋律。"
+    ],
+    "featured": false,
+    "option_label": "House",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "techno": {
+    "genre": "edm",
+    "title": "Techno",
+    "aliases": [
+      "techno",
+      "铁克诺"
+    ],
+    "sources": [
+      "ableton_arc",
+      "ableton_mutation"
+    ],
+    "rules": [
+      "以节奏细胞和长时段细微变化组织，允许没有流行式大副歌。",
+      "用音符稀疏/密集和局部重音近似演变，当前不能靠滤波自动化完成音色演化。",
+      "保留低频骨架，单次打击变化应有节制，避免机械每八小节必drop。"
+    ],
+    "featured": true,
+    "option_label": "Techno",
+    "instrument_roles": [
+      "bass",
+      "lead",
+      "pad"
+    ]
+  },
+  "trance": {
+    "genre": "edm",
+    "title": "Trance旋律取向",
+    "aliases": [
+      "trance",
+      "迷幻舞曲"
+    ],
+    "sources": [
+      "ni_electronic",
+      "ableton_contour"
+    ],
+    "rules": [
+      "以可辨认的上行/回落主题和重复音型建立延展感。",
+      "琶音与长和弦错开音区，break可先呈现旋律骨架再恢复节拍。",
+      "保留最高音和最宽配器给需要的段落；当前不模拟滤波扫频。"
+    ],
+    "featured": false,
+    "option_label": "Trance旋律取向",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "dnb": {
+    "genre": "edm",
+    "title": "Drum and Bass / Liquid",
+    "aliases": [
+      "drum and bass",
+      "drum & bass",
+      "dnb",
+      "d&b",
+      "jungle",
+      "liquid"
+    ],
+    "sources": [
+      "ni_dnb",
+      "ableton_linear"
+    ],
+    "rules": [
+      "使用快速碎拍与清楚军鼓支点，速度与半拍感分开考虑；不要误路由成House四踩。",
+      "低音短句与鼓细节错位，装饰鼓击降低力度；Liquid可让和声与主题更舒展。",
+      "以自写单击鼓事件构建节奏，不下载或声称使用了教程中的商业break循环。"
+    ],
+    "featured": true,
+    "option_label": "Drum and Bass",
+    "instrument_roles": [
+      "bass",
+      "keys",
+      "pad"
+    ]
+  },
+  "dubstep": {
+    "genre": "edm",
+    "title": "Dubstep半拍",
+    "aliases": [
+      "dubstep",
+      "半拍电音"
+    ],
+    "sources": [
+      "ni_electronic",
+      "ni_trap"
+    ],
+    "rules": [
+      "半拍军鼓重心下给底鼓与低音留较大空隙，速度不等于每拍都要强击。",
+      "主奏与贝斯可做短促问答，句尾以休止或鼓填充制造区别。",
+      "当前不能连续调制滤波或合成真正wobble，使用音色/音长近似时明确限制。"
+    ],
+    "featured": false,
+    "option_label": "Dubstep半拍",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "keys"
+    ]
+  },
+  "boombap": {
+    "genre": "hiphop",
+    "title": "Boom Bap",
+    "aliases": [
+      "boom bap",
+      "boombap",
+      "老派嘻哈"
+    ],
+    "sources": [
+      "omt_syncopation",
+      "ableton_linear"
+    ],
+    "rules": [
+      "保持清楚底鼓/军鼓轮廓，细分可略摇摆但核心落点稳定。",
+      "低音回应底鼓，旋律用短动机或精简和弦循环留给说唱空间。",
+      "变化可由少量幽灵音和句尾撤拍产生，不随机扰动所有音符。"
+    ],
+    "featured": true,
+    "option_label": "Boom Bap",
+    "instrument_roles": [
+      "bass",
+      "keys",
+      "pad"
+    ]
+  },
+  "trap": {
+    "genre": "hiphop",
+    "title": "Trap",
+    "aliases": [
+      "trap",
+      "陷阱"
+    ],
+    "sources": [
+      "ni_trap"
+    ],
+    "rules": [
+      "以半拍鼓骨架和稀疏旋律形成空间，再安排局部镲滚奏。",
+      "有音高低音跟随和声；不在鼓轨上通过pitch字段伪造808旋律或滑音。",
+      "三连/三十二分装饰只放在有句法作用处，保留重拍与停顿对比。"
+    ],
+    "featured": true,
+    "option_label": "Trap",
+    "instrument_roles": [
+      "bass",
+      "lead",
+      "pad"
+    ]
+  },
+  "lofi": {
+    "genre": "hiphop",
+    "title": "Lo-fi节拍",
+    "aliases": [
+      "lo-fi",
+      "lofi",
+      "低保真"
+    ],
+    "sources": [
+      "yamaha_jazz",
+      "ableton_mutation"
+    ],
+    "rules": [
+      "用柔和键盘、克制鼓与连贯和弦连接表达松弛感。",
+      "重复材料维持身份，在句尾或少量装饰处变化。",
+      "不把随机错音与削波当作lo-fi，未提供的磁带/黑胶效果不虚构。"
+    ],
+    "featured": true,
+    "option_label": "Lo-fi",
+    "instrument_roles": [
+      "keys",
+      "guitar",
+      "mallet"
+    ]
+  },
+  "ballad": {
+    "genre": "pop",
+    "title": "抒情流行",
+    "aliases": [
+      "ballad",
+      "抒情流行",
+      "抒情歌"
+    ],
+    "sources": [
+      "berklee_motif",
+      "ableton_forms"
+    ],
+    "rules": [
+      "主歌保留叙述呼吸，副歌通过更长音或更宽音区突出而非仅加鼓。",
+      "伴奏先支撑旋律，后半首再加入回应线。",
+      "最终回归保持核心hook，给尾声留完整句末。"
+    ],
+    "featured": true,
+    "option_label": "抒情流行",
+    "instrument_roles": [
+      "keys",
+      "strings",
+      "guitar"
+    ]
+  },
+  "rnb": {
+    "genre": "pop",
+    "title": "R&B / Neo-soul",
+    "aliases": [
+      "r&b",
+      "rnb",
+      "neo soul",
+      "neo-soul"
+    ],
+    "sources": [
+      "yamaha_jazz",
+      "omt_syncopation"
+    ],
+    "rules": [
+      "用少量有方向的延伸和弦与声部连接建立色彩。",
+      "旋律入口、低音切分和鼓重心保持相互呼应，不全体同时提前。",
+      "给主题休止空间，不以装饰音数量替代旋律身份。"
+    ],
+    "featured": true,
+    "option_label": "R&B / Neo-soul",
+    "instrument_roles": [
+      "keys",
+      "guitar",
+      "bass"
+    ]
+  },
+  "synthpop": {
+    "genre": "pop",
+    "title": "Synth-pop",
+    "aliases": [
+      "synthpop",
+      "synth-pop",
+      "合成器流行"
+    ],
+    "sources": [
+      "ni_electronic",
+      "ableton_forms"
+    ],
+    "rules": [
+      "保留流行主副歌功能，由电子低音与短动机建立辨认度。",
+      "铺底负责持续和声，琶音与主奏分区分时出现。",
+      "副歌重复保持hook，第二遍加一个回应层即可，不必全曲都满编。"
+    ],
+    "featured": true,
+    "option_label": "Synth-pop",
+    "instrument_roles": [
+      "lead",
+      "pad",
+      "bass"
+    ]
+  },
+  "hardrock": {
+    "genre": "rock",
+    "title": "Hard Rock / Metal草图",
+    "aliases": [
+      "hard rock",
+      "metal",
+      "金属",
+      "硬摇滚"
+    ],
+    "sources": [
+      "omt_pop",
+      "ableton_linear"
+    ],
+    "rules": [
+      "先设计有休止和强重音的riff，低区优先开放配置。",
+      "底鼓可与riff同步形成冲击，军鼓重心与填充仍要清楚。",
+      "当前无真实失真箱体与闷音奏法，不能将GM采样称为真实乐队录音。"
+    ],
+    "featured": true,
+    "option_label": "Hard Rock / Metal",
+    "instrument_roles": [
+      "guitar",
+      "bass",
+      "keys"
+    ]
+  },
+  "punk": {
+    "genre": "rock",
+    "title": "Punk",
+    "aliases": [
+      "punk",
+      "朋克"
+    ],
+    "sources": [
+      "omt_pop",
+      "ableton_forms"
+    ],
+    "rules": [
+      "用直接节奏和简洁主题建立推进，段落对比不依赖复杂和声。",
+      "吉他节奏、贝斯与鼓关键重音对齐，过门控制长度。",
+      "短曲尽早给hook，保持清楚收束而非无目的延长。"
+    ],
+    "featured": true,
+    "option_label": "Punk",
+    "instrument_roles": [
+      "guitar",
+      "bass",
+      "keys"
+    ]
+  },
+  "progressive": {
+    "genre": "rock",
+    "title": "Progressive / 奇数拍",
+    "aliases": [
+      "progressive rock",
+      "prog rock",
+      "前卫摇滚",
+      "奇数拍"
+    ],
+    "sources": [
+      "omt_syncopation",
+      "ableton_mutation"
+    ],
+    "rules": [
+      "明确不等分组，例如7/8按2+2+3个八分组织，不能只删除普通小节最后一拍。",
+      "重复分组建立可预测脉搏，再用局部变化制造发展。",
+      "拍号只能以时间布局与plan说明表达，不写协议外字段。"
+    ],
+    "featured": true,
+    "option_label": "Progressive Rock",
+    "instrument_roles": [
+      "guitar",
+      "bass",
+      "keys"
+    ]
+  },
+  "swing": {
+    "genre": "jazz",
+    "title": "Swing",
+    "aliases": [
+      "swing",
+      "摇摆爵士"
+    ],
+    "sources": [
+      "yamaha_jazz",
+      "omt_syncopation"
+    ],
+    "rules": [
+      "建立稳定脉搏后安排不等八分，比例随速度和音乐要求选择。",
+      "comping回应独奏停顿，低音可两拍感或walking。",
+      "管乐句尾留呼吸，避免每一拍都塞满音阶。"
+    ],
+    "featured": true,
+    "option_label": "Swing",
+    "instrument_roles": [
+      "keys",
+      "wind",
+      "bass"
+    ]
+  },
+  "bebop": {
+    "genre": "jazz",
+    "title": "Bebop语汇草图",
+    "aliases": [
+      "bebop",
+      "比博普"
+    ],
+    "sources": [
+      "yamaha_jazz",
+      "omt_function"
+    ],
+    "rules": [
+      "旋律先有和声目标，再用短接近音连接，不把每个和弦变成独立音阶练习。",
+      "快速线条仍有动机重现、重音与休止。",
+      "伴奏配置精简，给独奏和walking低音留下音区。"
+    ],
+    "featured": true,
+    "option_label": "Bebop",
+    "instrument_roles": [
+      "wind",
+      "keys",
+      "bass"
+    ]
+  },
+  "modal": {
+    "genre": "jazz",
+    "title": "Modal Jazz",
+    "aliases": [
+      "modal jazz",
+      "调式爵士"
+    ],
+    "sources": [
+      "omt_scales",
+      "yamaha_jazz"
+    ],
+    "rules": [
+      "让较慢的和声变化支持调式中心，突出其特征音。",
+      "发展节奏和轮廓，不强制每两小节ii–V–I。",
+      "低音和伴奏留空间，主题可以通过同一中心上的变化获得过程感。"
+    ],
+    "featured": true,
+    "option_label": "Modal Jazz",
+    "instrument_roles": [
+      "keys",
+      "wind",
+      "pad"
+    ]
+  },
+  "fusion": {
+    "genre": "jazz",
+    "title": "Fusion",
+    "aliases": [
+      "fusion",
+      "融合爵士"
+    ],
+    "sources": [
+      "yamaha_jazz",
+      "ableton_linear"
+    ],
+    "rules": [
+      "先选straight或swing节奏底座，再融合和声与音色。",
+      "贝斯、鼓和键盘互锁，线性鼓局部变化可增加活力。",
+      "延伸和弦和密集独奏不要全程同时出现，保留动态与呼吸。"
+    ],
+    "featured": true,
+    "option_label": "Fusion",
+    "instrument_roles": [
+      "guitar",
+      "keys",
+      "bass"
+    ]
+  },
+  "chamber": {
+    "genre": "orchestral",
+    "title": "室内乐",
+    "aliases": [
+      "chamber",
+      "室内乐",
+      "弦乐四重奏"
+    ],
+    "sources": [
+      "vsl_violin",
+      "omt_period"
+    ],
+    "rules": [
+      "少量声部各自承担可辨认线条，避免用合奏大铺底代替所有内声部。",
+      "主题可在不同乐器间交接，呼应时错开节奏。",
+      "保持音区平衡和句法呼吸，让重奏与独奏段形成对比。"
+    ],
+    "featured": true,
+    "option_label": "室内乐",
+    "instrument_roles": [
+      "strings",
+      "wind",
+      "bass"
+    ]
+  },
+  "epic": {
+    "genre": "orchestral",
+    "title": "史诗影视草图",
+    "aliases": [
+      "epic",
+      "史诗",
+      "预告片"
+    ],
+    "sources": [
+      "ableton_arc",
+      "vsl_violin"
+    ],
+    "rules": [
+      "先给主题与持续节奏细胞，再分阶段加入低音和家族。",
+      "高潮扩大主题或配器音区，不只是鼓越打越密。",
+      "本库不是完整电影音源，不能虚构真实合唱歌词、复杂弦乐奏法或影院混音。"
+    ],
+    "featured": true,
+    "option_label": "史诗管弦",
+    "instrument_roles": [
+      "strings",
+      "wind",
+      "bass"
+    ]
+  },
+  "underscore": {
+    "genre": "orchestral",
+    "title": "对白衬底",
+    "aliases": [
+      "underscore",
+      "对白",
+      "叙事配乐"
+    ],
+    "sources": [
+      "ableton_silence",
+      "vsl_flute"
+    ],
+    "rules": [
+      "对话时减少前景旋律和密集瞬态，为叙事留空间。",
+      "场景关键时刻用简短动机呼应，不逐帧用打击强调。",
+      "保持和声方向与音区变化的连贯，结束服从场景目的。"
+    ],
+    "featured": true,
+    "option_label": "对白衬底",
+    "instrument_roles": [
+      "strings",
+      "pad",
+      "keys"
+    ]
+  },
+  "minimal": {
+    "genre": "ambient",
+    "title": "极简氛围",
+    "aliases": [
+      "minimal ambient",
+      "极简氛围"
+    ],
+    "sources": [
+      "ableton_mutation",
+      "ableton_silence"
+    ],
+    "rules": [
+      "从少量音高与节奏细胞出发，通过进入次序和微变建立发展。",
+      "避免每次重复都添加新层，允许稀疏状态保持。",
+      "变化可小但有意图，完成前检查是否产生非预期长静音。"
+    ],
+    "featured": true,
+    "option_label": "极简氛围",
+    "instrument_roles": [
+      "pad",
+      "keys",
+      "mallet"
+    ]
+  },
+  "drone": {
+    "genre": "ambient",
+    "title": "Drone持续音",
+    "aliases": [
+      "drone",
+      "持续音氛围"
+    ],
+    "sources": [
+      "omt_scales",
+      "ableton_silence"
+    ],
+    "rules": [
+      "围绕持续中心与少量音程变化组织，不强行插入流行和弦循环。",
+      "低区层数保持克制，上方偶发材料与中心有清楚关系。",
+      "本采样器延音循环仅为近似，不能声称实现了连续频谱演化。"
+    ],
+    "featured": true,
+    "option_label": "Drone持续音",
+    "instrument_roles": [
+      "pad",
+      "strings",
+      "bass"
+    ]
+  },
+  "chinese": {
+    "genre": "folk",
+    "title": "国风五声色彩草图",
+    "aliases": [
+      "国风",
+      "中国风",
+      "古风",
+      "国风五声"
+    ],
+    "sources": [
+      "omt_scales",
+      "berklee_motif"
+    ],
+    "rules": [
+      "可用五声骨架与长短句问答建立旋律，但不把五声当成全部中国音乐。",
+      "地域与具体乐器未明确时保持保守描述，使用koto等替代需注明近似。",
+      "装饰音只承担局部连接，不能用大量快速音阶代替旋律韵味。"
+    ],
+    "featured": true,
+    "option_label": "国风五声",
+    "instrument_roles": [
+      "wind",
+      "strings",
+      "color"
+    ]
+  },
+  "celtic": {
+    "genre": "folk",
+    "title": "凯尔特色彩草图",
+    "aliases": [
+      "celtic",
+      "凯尔特",
+      "irish"
+    ],
+    "sources": [
+      "omt_scales",
+      "omt_syncopation"
+    ],
+    "rules": [
+      "先明确舞曲节拍与分组，例如jig的复合拍感不同于reel的二分脉搏。",
+      "短动机重复与句尾变体维持舞蹈结构，不随机更换调式。",
+      "现有音色只做有限近似，不宣称具备完整民间装饰与传统演奏法。"
+    ],
+    "featured": true,
+    "option_label": "凯尔特民谣",
+    "instrument_roles": [
+      "guitar",
+      "wind",
+      "strings"
+    ]
+  },
+  "acoustic": {
+    "genre": "folk",
+    "title": "原声民谣",
+    "aliases": [
+      "acoustic folk",
+      "原声民谣",
+      "指弹民谣"
+    ],
+    "sources": [
+      "berklee_motif",
+      "ableton_forms"
+    ],
+    "rules": [
+      "吉他分解或节奏和弦先选一个骨架，旋律保留自然呼吸。",
+      "低音与和弦内部运动分工，不需每个音都全手齐奏。",
+      "GM吉他只近似拨弦音色，不能声称真实指弹录音。"
+    ],
+    "featured": true,
+    "option_label": "原声民谣",
+    "instrument_roles": [
+      "guitar",
+      "bass",
+      "keys"
+    ]
+  },
+  "bossa": {
+    "genre": "latin",
+    "title": "Bossa Nova",
+    "aliases": [
+      "bossa",
+      "bossa nova",
+      "波萨",
+      "波萨诺瓦"
+    ],
+    "sources": [
+      "yamaha_latin",
+      "yamaha_jazz"
+    ],
+    "rules": [
+      "用克制低音与切分和弦协作，旋律可以舒展。",
+      "和声色彩与顺畅配置优先，不用密集强击鼓组覆盖轻盈伴奏。",
+      "不把salsa的固定clave组织当成bossa唯一合法模式。"
+    ],
+    "featured": true,
+    "option_label": "Bossa Nova",
+    "instrument_roles": [
+      "keys",
+      "guitar",
+      "bass"
+    ]
+  },
+  "salsa": {
+    "genre": "latin",
+    "title": "Salsa",
+    "aliases": [
+      "salsa",
+      "萨尔萨"
+    ],
+    "sources": [
+      "yamaha_latin"
+    ],
+    "rules": [
+      "确定采用的两小节clave方向，再协调钢琴、低音与打击。",
+      "montuno使用节奏化的和弦轮廓，句末与旋律回应。",
+      "打击层次相互补足，不让所有声部简单同步敲击。"
+    ],
+    "featured": true,
+    "option_label": "Salsa",
+    "instrument_roles": [
+      "keys",
+      "guitar",
+      "bass"
+    ]
+  },
+  "samba": {
+    "genre": "latin",
+    "title": "Samba色彩",
+    "aliases": [
+      "samba",
+      "桑巴"
+    ],
+    "sources": [
+      "yamaha_latin",
+      "omt_syncopation"
+    ],
+    "rules": [
+      "先明确二分脉搏和细分组织，再分配低音与高频打击。",
+      "用交错重音形成推进，避免套用House反拍镲和四踩作为全部特征。",
+      "有限单击库只能做节奏色彩草图，不冒称完整巴西打击编制。"
+    ],
+    "featured": true,
+    "option_label": "Samba",
+    "instrument_roles": [
+      "keys",
+      "guitar",
+      "bass"
+    ]
+  },
+  "chiptune": {
+    "genre": "game",
+    "title": "Chiptune / 8-bit",
+    "aliases": [
+      "chiptune",
+      "8-bit",
+      "8bit",
+      "芯片"
+    ],
+    "sources": [
+      "berklee_motif",
+      "ni_electronic"
+    ],
+    "rules": [
+      "限制少量主音、低音与噪声打击，主题和节奏需要在少轨下仍清晰。",
+      "短琶音可暗示和弦，但不与主旋律在同音区持续争抢。",
+      "这是风格近似，不声称模拟某款游戏机芯片、波表或声道硬件。"
+    ],
+    "featured": true,
+    "option_label": "Chiptune / 8-bit",
+    "instrument_roles": [
+      "lead",
+      "bass",
+      "pad"
+    ]
+  },
+  "exploration": {
+    "genre": "game",
+    "title": "探索 / 城镇 / 菜单",
+    "aliases": [
+      "exploration",
+      "探索",
+      "城镇",
+      "菜单"
+    ],
+    "sources": [
+      "ableton_mutation",
+      "ableton_silence"
+    ],
+    "rules": [
+      "用温和运动层与少量主题维持场景身份，给对话和音效留空。",
+      "长时间重复靠小变化而非反复强烈高潮。",
+      "循环首尾和声可衔接，但不承诺MP3采样级无缝。"
+    ],
+    "featured": true,
+    "option_label": "探索场景",
+    "instrument_roles": [
+      "lead",
+      "keys",
+      "mallet"
+    ]
+  },
+  "battle": {
+    "genre": "game",
+    "title": "战斗主题",
+    "aliases": [
+      "battle",
+      "战斗",
+      "boss战"
+    ],
+    "sources": [
+      "ableton_arc",
+      "ableton_linear"
+    ],
+    "rules": [
+      "用清楚的节奏细胞建立驱动，主题与低音保留可识别目标。",
+      "提高能量时改变节奏密度与音区，保留至少一个稳定参照。",
+      "若需要循环，尾部应继续推动首段而非每轮做完整终止。"
+    ],
+    "featured": true,
+    "option_label": "战斗主题",
+    "instrument_roles": [
+      "strings",
+      "lead",
+      "bass"
+    ]
+  },
+  "instrumental_hiphop": {
+    "genre": "hiphop",
+    "title": "器乐 Hip-Hop",
+    "aliases": [
+      "instrumental hip-hop",
+      "instrumental hiphop",
+      "器乐嘻哈"
+    ],
+    "rules": [
+      "先以短动机与鼓低音建立主题，器乐主句与节奏留白相互回应。",
+      "段落间替换伴奏织体，保留核心节拍；不把每轮重复都叠加新乐器。"
+    ],
+    "sources": [
+      "omt_syncopation",
+      "ableton_linear"
+    ],
+    "featured": true,
+    "option_label": "器乐 Hip-Hop",
+    "instrument_roles": [
+      "bass",
+      "keys",
+      "pad"
+    ]
+  },
+  "dancepop": {
+    "genre": "pop",
+    "title": "Dance-pop",
+    "aliases": [
+      "dance-pop",
+      "dance pop",
+      "舞曲流行"
+    ],
+    "rules": [
+      "先写清楚可重复的短主题，再安排主歌与副歌的密度对比。",
+      "低音与鼓支撑稳定脉搏，和弦与主奏错开音区；过渡后让主题回归。"
+    ],
+    "sources": [
+      "ni_electronic",
+      "ableton_forms"
+    ],
+    "featured": true,
+    "option_label": "Dance-pop",
+    "instrument_roles": [
+      "keys",
+      "guitar",
+      "bass"
+    ]
+  },
+  "bluesrock": {
+    "genre": "rock",
+    "title": "Blues Rock",
+    "aliases": [
+      "blues rock",
+      "布鲁斯摇滚"
+    ],
+    "rules": [
+      "用短riff与旋律问答组织乐句，低音和鼓维持稳定的乐队重心。",
+      "直拍或摇摆按明确选择安排；以休止、音长和力度表达句法，不假称采样具备弯音演奏。"
+    ],
+    "sources": [
+      "omt_pop",
+      "ableton_linear"
+    ],
+    "featured": true,
+    "option_label": "Blues Rock",
+    "instrument_roles": [
+      "guitar",
+      "keys",
+      "bass"
+    ]
+  },
+  "lyrical": {
+    "genre": "orchestral",
+    "title": "抒情管弦",
+    "aliases": [
+      "lyrical orchestral",
+      "抒情管弦"
+    ],
+    "rules": [
+      "先写有呼吸的主旋律，再配置弦乐支撑与木管回应。",
+      "高潮通过音区、力度与配器展开，避免铜管和打击从头铺满。"
+    ],
+    "sources": [
+      "vsl_violin",
+      "omt_period"
+    ],
+    "featured": true,
+    "option_label": "抒情管弦",
+    "instrument_roles": [
+      "strings",
+      "wind",
+      "bass"
+    ]
+  },
+  "soundscape": {
+    "genre": "ambient",
+    "title": "空间纹理",
+    "aliases": [
+      "soundscape",
+      "空间纹理"
+    ],
+    "rules": [
+      "以持续和声与少量点状动机构成前后层次，缓慢改变进入时机与音区。",
+      "控制重叠音符与低频密度；空间感用可用音色和声像安排，不假称实现混响插件。"
+    ],
+    "sources": [
+      "ableton_mutation",
+      "ableton_silence"
+    ],
+    "featured": true,
+    "option_label": "空间纹理",
+    "instrument_roles": [
+      "pad",
+      "mallet",
+      "wind"
+    ]
+  },
+  "meditative": {
+    "genre": "ambient",
+    "title": "冥想氛围",
+    "aliases": [
+      "meditative ambient",
+      "冥想氛围"
+    ],
+    "rules": [
+      "用缓慢变化的和声与柔和音头建立连续性，重复动机之间保留呼吸。",
+      "弱化强烈重拍与突变，通过音长和织体的小变化维持发展，避免整段空白。"
+    ],
+    "sources": [
+      "omt_scales",
+      "ableton_silence"
+    ],
+    "featured": true,
+    "option_label": "冥想氛围",
+    "instrument_roles": [
+      "keys",
+      "pad",
+      "wind"
+    ]
+  },
+  "fingerstyle": {
+    "genre": "folk",
+    "title": "指弹民谣",
+    "aliases": [
+      "fingerstyle folk",
+      "指弹民谣"
+    ],
+    "rules": [
+      "拨弦低音、分解和弦和高声部旋律分工，避免同音区持续挤占。",
+      "按短乐句安排停顿与连接音；采样不支持的真实指法与击弦效果不作承诺。"
+    ],
+    "sources": [
+      "berklee_motif",
+      "ableton_forms"
+    ],
+    "featured": true,
+    "option_label": "指弹民谣",
+    "instrument_roles": [
+      "guitar",
+      "bass",
+      "strings"
+    ]
+  },
+  "tango": {
+    "genre": "latin",
+    "title": "Tango",
+    "aliases": [
+      "tango",
+      "探戈"
+    ],
+    "rules": [
+      "以清楚脉搏、切分重音和句末停顿组织低音与和弦伴奏。",
+      "旋律与伴奏以短句回应，不混用Salsa clave作为通用拉丁模板；按可用音色安排。"
+    ],
+    "sources": [
+      "yamaha_latin"
+    ],
+    "featured": true,
+    "option_label": "Tango",
+    "instrument_roles": [
+      "keys",
+      "strings",
+      "bass"
+    ]
+  },
+  "puzzle": {
+    "genre": "game",
+    "title": "解谜场景",
+    "aliases": [
+      "puzzle",
+      "解谜"
+    ],
+    "rules": [
+      "用简短可辨动机和稀疏伴奏维持思考空间，避免持续强烈鼓点。",
+      "重复时改变少量音区或应答声部；循环尾部与开头和声衔接，保留游戏音效空间。"
+    ],
+    "sources": [
+      "ableton_mutation",
+      "ableton_silence"
+    ],
+    "featured": true,
+    "option_label": "解谜场景",
+    "instrument_roles": [
+      "mallet",
+      "keys",
+      "wind"
+    ]
+  }
+}

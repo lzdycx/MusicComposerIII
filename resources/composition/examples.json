@@ -1,0 +1,10 @@
+{
+  "time_conversion":{"title":"精确时长与拍数","genres":["all"],"sources":[],"example":"120秒、128 BPM：120×128/60=256拍；4/4为64小节。187秒、120 BPM则为374拍，不应四舍五入成384拍。","caution":"算例不是默认BPM或强制长度；以用户要求为准。"},
+  "a_major":{"title":"A大调音高映射","genres":["all"],"sources":["omt_scales"],"example":"A大调音级1..7为A B C# D E F# G#；以A4=MIDI69为起点是69,71,73,74,76,78,80。微型动机可取1—2—3—5，回答回到3—2—1并改变句尾时值。","caution":"原创微型示意，不默认所有任务都用A大调；F自然音不属于其基本音阶，使用时要有借用或经过意图。"},
+  "house_grid":{"title":"4/4四踩与反拍","genres":["edm"],"sources":["ableton_linear"],"example":"小节起点0、四分音符=1拍：kick起音[0,1,2,3]，hat可在[0.5,1.5,2.5,3.5]；下一小节从4开始。各鼓分别建轨，类别与采样一致。","caution":"House入门骨架，不强制覆盖DnB、半拍或用户指定鼓点。"},
+  "halftime_grid":{"title":"半拍与局部滚奏","genres":["hiphop","edm"],"sources":["ni_trap","ni_electronic"],"example":"4/4小节以0开始时第三拍为start=2，可作半拍snare重心。三连八分可取一拍内0、1/3、2/3偏移；三十二分间隔为0.125拍。","caution":"只在风格匹配时采用，滚奏不等于全曲持续碎音，所有音符必须留在曲尾内。"},
+  "swing_grid":{"title":"非等分八分","genres":["jazz","hiphop"],"sources":["omt_syncopation"],"example":"一拍内两个八分起音为0和0.6，下一拍仍从1开始，可作温和不等分示意；2:1三连式第二音约0.6667。","caution":"两者都不是所有速度的固定答案，不以全体随机时序偏移替代摇摆。"},
+  "guide_tones":{"title":"ii–V–I性质音连接","genres":["jazz","pop","latin"],"sources":["yamaha_jazz","omt_function"],"example":"Dm7→G7→Cmaj7，先跟踪F/C→F/B→E/B这一对内声部，低音另给D→G→C；再按需要补颜色音。","caution":"功能和声示意，不要求调式或循环音乐都用ii–V–I，也不直接套用固定音高。"},
+  "son_clave":{"title":"两小节son clave坐标","genres":["latin"],"sources":["yamaha_latin"],"example":"两小节4/4、起点0：3–2方向可用[0,1.5,3,5,6]；2–3方向可用[1,2,4,5.5,7]。这五击描述两小节关系，不是五连音。","caution":"只解释son clave，不强制bossa/samba使用；先明确方向，不每小节任意翻转。"},
+  "compound_meter":{"title":"复合拍与奇数分组","genres":["folk","rock","orchestral"],"sources":["omt_syncopation"],"example":"以四分音符为拍：6/8小节长3拍，两组附点四分重心为0、1.5；7/8按2+2+3个八分分组，小节长3.5拍，组起点为0、1、2。","caution":"BPM也是四分音符基准，用户给附点四分速度时先换算；没有独立time_signature字段。"}
+}

@@ -1,0 +1,12 @@
+[package]
+name = "mc-midi"
+version = "0.1.13"
+edition = "2021"
+description = "Music Composer III — 标准 MIDI 文件导入 / 导出（纯 Rust）"
+
+[dependencies]
+mc-core = { path = "../mc-core" }
+serde = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+mc-compose = { path = "../mc-compose" }
