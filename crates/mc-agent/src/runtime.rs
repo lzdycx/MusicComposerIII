@@ -276,7 +276,7 @@ fn run(ctx: &Arc<ToolContext>, job: Arc<Job>, req: AgentRequest) -> Result<Value
                         .unwrap_or(false)
             };
             if simple_edit {
-                job.log("info", "本地引擎可以执行这条编辑：本会话不提供整轨替换工具，模型会用 music_edit_track 完成");
+                job.log("info", "本地引擎可以执行这条编辑：模型优先用 music_edit_track；需要重写音符时可用 music_put_track(bars=…) 分段替换");
             }
             let cfg = crate::harness::Config {
                 workspace,
@@ -470,10 +470,12 @@ fn allowed_tools(mode: &str) -> Option<HashSet<&'static str>> {
     Some(names.iter().copied().collect())
 }
 
-/// 本地解析器已经能执行这条编辑指令时，不再给模型整轨替换工具：
+/// 本地解析器已经能执行这条编辑指令时，不再给模型 music_harmonize / music_save_score 这类大工具：
 /// 换音色 / 移调 / 力度这类改动没必要复述上百个事件（还容易被输出上限截断）。
+/// music_put_track 仍然提供：模型判断要重写音符时可用 bars 分段替换（曾经的失败：「和声改写」被判成简单编辑后
+/// 整轨替换被禁，模型只能走嵌套大模型编辑，又因为看不到音符明细而放弃）。
 fn allowed_tools_simple_edit() -> HashSet<&'static str> {
-    let names: &[&str] = &["music_status", "music_guide", "music_timbres", "music_score_schema", "music_projects", "music_validate_score", "music_edit_track", "music_polish"];
+    let names: &[&str] = &["music_status", "music_guide", "music_timbres", "music_score_schema", "music_projects", "music_validate_score", "music_edit_track", "music_polish", "music_put_track"];
     names.iter().copied().collect()
 }
 
@@ -541,7 +543,7 @@ fn instruction_for_llm(mode: &str, req: &AgentRequest, base: &Project) -> String
         "assistant" => format!("用户需求：{}\n{ctx}\n你是统一编曲助手：按需求自行选择 music_compose / music_polish / music_edit_track / music_put_track。上面的轨道列表里有 id，改哪条就传哪条的 id。做完用一两句话说明改了什么。", req.brief),
         "compose" => format!("用户需求：{}\n{ctx}\n请先用 music_guide 了解风格，再用 music_compose(save=false) 预览，满意后 music_compose(save=true, replace=true, project_id=当前项目) 或逐轨 music_put_track 精修。", req.brief),
         "polish" => format!("润色要求：{}\n{ctx}\n目标音轨：{}。\n请先用 music_projects 读取（工程较大时用 project_id + track_id 逐轨读），再用 music_polish(save=false) 预览变更，确认后 music_polish(save=true)。只做用户要求的改动。", req.brief, if req.track_ids.is_empty() { "全部（但尽量少改）".to_string() } else { req.track_ids.join(", ") }),
-        "edit_track" => format!("编辑要求：{}\n{ctx}\n目标音轨：{}。\n优先用 music_edit_track(project_id=当前项目, track_id=目标, instruction=上面的编辑要求) 完成简单编辑（移调 / 八度 / 换音色 / 力度 / 连奏断奏 / 量化 / 混响等），它不需要你复述整条轨。\n只有确实要重写音符时，才先 music_projects(project_id=当前项目, track_id=目标) 读该轨，再 music_put_track(track=该轨 score.tracks[0])（必须保留 id 与 events，不要加字段）。其它音轨一律不要碰。", req.brief, req.track_ids.join(", ")),
+        "edit_track" => format!("编辑要求：{}\n{ctx}\n目标音轨：{}。\n优先用 music_edit_track(project_id=当前项目, track_id=目标, instruction=上面的编辑要求) 完成简单编辑（移调 / 八度 / 换音色 / 力度 / 连奏断奏 / 量化 / 混响等），它不需要你复述整条轨。\n要重写音符时：先 music_projects(project_id=当前项目, track_id=目标) 读该轨——音轨长时只返回开头一段小节，按返回的 next_bars 用 music_projects(project_id, track_id, bars=[起, 止]) 分段读（每段 ≤ 32 小节）；然后 music_put_track(project_id, track={{id, events}}, bars=[起, 止]) 分段替换，events 只写这一段的音符，其余小节自动保留；只有短轨才整轨 music_put_track(track=该轨 score.tracks[0])（必须保留 id，不要加字段）。你不能要求用户提供乐谱 JSON 或任何数据：读不到就按小节段读，读到了就写。其它音轨一律不要碰。", req.brief, req.track_ids.join(", ")),
         _ => req.brief.clone(),
     }
 }

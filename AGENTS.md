@@ -60,9 +60,9 @@ docs/             analysis/（对 Ⅱ 的技术规格）、architecture.md、scr
 
 ```powershell
 cargo build --release                 # 或 scripts\build.ps1（同时把界面复制到 target\release\web）
-.\scripts\package.ps1                 # 产出自解压安装包 output\MusicComposerIII-Setup-0.1.13.exe
-.\output\MusicComposerIII-Setup-0.1.13.exe --silent             # 静默安装到 %LOCALAPPDATA%\Programs\MusicComposerIII
-.\output\MusicComposerIII-Setup-0.1.13.exe --uninstall --silent # 卸载
+.\scripts\package.ps1                 # 产出自解压安装包 output\MusicComposerIII-Setup-0.1.14.exe
+.\output\MusicComposerIII-Setup-0.1.14.exe --silent             # 静默安装到 %LOCALAPPDATA%\Programs\MusicComposerIII
+.\output\MusicComposerIII-Setup-0.1.14.exe --uninstall --silent # 卸载
 ```
 
 安装后的程序：
@@ -105,19 +105,20 @@ Key 解析顺序：档案里的 Key → provider 的鉴权环境变量 → `~/.d
 - 主机工具参数用 snake_case；前端工程 JSON 仍是 `timeSig` / `loop` 等 camelCase。
 - 画布颜色集中在 `core.js` 的 `THEMES`；DOM 颜色在 CSS 变量。新面板样式追加在 `components.css` 末尾。
 - Rust 侧：禁止 shell / 脚本类工具；乐谱是数据；渲染默认不自动播放；主机只接受回环 Host，`/v1/*` 需令牌；`/timbres/*` 只读音色库目录内的文件。
-- Agent 内核：`mc-agent/src/harness.rs`。权限默认「不询问（全权限）」；工作区默认 `<资料库>/workspace`（`--workspace` / 设置 / `AgentRequest.workspace` 可改）。写操作工具由内核自动补 `save: true`，并丢掉模型抄来的 `base_version_id`（旧版本号会让整次写入 Conflict）；`music_*` 参数先经 `coerce.rs` 宽松化（数字字符串 / 音名 / 多余字段），模型漏写 save 也会落盘。编辑任务优先 `music_edit_track`（本地解析器能执行的指令就不给整轨替换工具）；流式参数被截断（`__raw`）两次即提前结束；模型一次都没写进工程时 runtime 用本地引擎兜底；步数与总时长都不设上限（只有用户点「停止」才会中断）；模型请求在独立线程里跑，`LlmClient::step_observed` 每 150ms 检查一次取消与无响应——**没有任何 socket 响应超时**（`wire.rs` 只保留 20s 连接超时），`timeout_secs` 只用于设置里的连通性测试；「无响应判定」= 流式请求连续 `stall_secs`（默认 300 秒）没有任何增量就报 `LLM_STALLED`（不重试）；还没等到第一个字节时放宽到 2 倍（模型在思考 / 网关在排队），回落到非流式后放宽到 3 倍且不少于 15 分钟；等待期间每 30 秒记一条「等待模型响应中…」心跳，面板上看得出任务还活着。嵌套任务：`music_edit_track(use_llm=true)` 在工具里用 `jobs::run_sync` 同步跑 Router 模型循环，内核在 `dispatch` 前 `jobs::set_current_job`，嵌套 Router 用 `Observer::of(job).with_parent(parent)` 盯住父任务——用户点「停止」时父子任务都在 0.2 秒内取消，不会把内核线程卡死在工具里（`scripts/verify-cancel.mjs` 覆盖这个场景）。输出上限用模型目录的 `maxTokens`（`wire.rs` 不再 `min(8192)`；未知时 OpenAI 兼容接口不传 `max_tokens`，Anthropic 必填退回 8192）。
+- Agent 内核：`mc-agent/src/harness.rs`。权限默认「不询问（全权限）」；工作区默认 `<资料库>/workspace`（`--workspace` / 设置 / `AgentRequest.workspace` 可改）。写操作工具由内核自动补 `save: true`，并丢掉模型抄来的 `base_version_id`（旧版本号会让整次写入 Conflict）；`music_*` 参数先经 `coerce.rs` 宽松化（数字字符串 / 音名 / 多余字段），模型漏写 save 也会落盘。编辑任务优先 `music_edit_track`（本地解析器能执行的指令就不给 music_harmonize / music_save_score 这类大工具，但 music_put_track 仍可用：模型可用 bars 分段重写）；流式参数被截断（`__raw`）两次即提前结束；模型一次都没写进工程时 runtime 用本地引擎兜底；步数与总时长都不设上限（只有用户点「停止」才会中断）；模型请求在独立线程里跑，`LlmClient::step_observed` 每 150ms 检查一次取消与无响应——**没有任何 socket 响应超时**（`wire.rs` 只保留 20s 连接超时），`timeout_secs` 只用于设置里的连通性测试；「无响应判定」= 流式请求连续 `stall_secs`（默认 300 秒）没有任何增量就报 `LLM_STALLED`（不重试）；还没等到第一个字节时放宽到 2 倍（模型在思考 / 网关在排队），回落到非流式后放宽到 3 倍且不少于 15 分钟；等待期间每 30 秒记一条「等待模型响应中…」心跳，面板上看得出任务还活着。嵌套任务：`music_edit_track(use_llm=true)` 在工具里用 `jobs::run_sync` 同步跑 Router 模型循环，内核在 `dispatch` 前 `jobs::set_current_job`，嵌套 Router 用 `Observer::of(job).with_parent(parent)` 盯住父任务——用户点「停止」时父子任务都在 0.2 秒内取消，不会把内核线程卡死在工具里（`scripts/verify-cancel.mjs` 覆盖这个场景）。输出上限用模型目录的 `maxTokens`（`wire.rs` 不再 `min(8192)`；未知时 OpenAI 兼容接口不传 `max_tokens`，Anthropic 必填退回 8192）。
 - 思考强度：设置 `llm.reasoning_effort`（空 = provider 默认；none / low / medium / high，`wire::normalize_effort`），`wire::apply_reasoning` 按协议映射——openai-completions `reasoning_effort`、openai-responses `reasoning.effort`、anthropic `thinking.budget_tokens`（开启时去掉 temperature、抬高 max_tokens）、google `thinkingConfig.thinkingBudget`；网关回 400 时 `strip_reasoning` 后重试一次并按 api+base 记住（`reasoning_rejected`），档案可带 `reasoningEffort` 覆盖。面板模型菜单一键切换（`A.setEffort`），设置对话框里也能选。
 - 流式显示：任务进度里 `step.type == "edit"` 的事件带 `project_id` / `version_id`；前端订阅 `/api/agent/jobs/{id}/stream`（SSE）后用 `S.preview(project)` 实时贴谱，面板顶部显示「实时预览」。
 - 思考流：**四种协议都走流式**（`llm/wire.rs`：`stream_openai` / `stream_anthropic` / `stream_google` / `stream_responses`，统一用 `post_stream` + `read_sse`），网关忽略 `stream` 直接回 JSON 时按非流式解析；思考增量（reasoning_content / thinking_delta / thought / reasoning_text）打成 `step.type == "thinking_delta"`，正文是 `text_delta`；思考只显示累计字数（`思考 Nc`），正文流式阶段按纯文本显示，每轮结束的 `assistant` 事件带 Rust 渲染好的 `html`（`mc_core::markdown`，原始 HTML 一律转义），前端换成 Markdown 显示。
 - 「关于 Music Composer III」的正文在 `crates/mc-host/src/about.rs` 用 Markdown 维护（版本号取 `CARGO_PKG_VERSION`），`GET /api/about` 渲染；`app.showAbout()` 在线时取主机内容，离线退回一句内置文案。功能有变化时改 Rust 侧，不要改前端。
 - 采纳幂等：大模型模式下工具直接落盘，实时预览已经把最终工程贴进界面（`A.liveVersion` / `A.liveIds` 记下预览到的版本与轨道）。`A.accept` 在 `liveVersion == version_id` 时只 `S.commit` 记一步撤销、不重放变更集；`A.applyChanges` 对预览贴进来的 `add_tracks` 同 id 原位覆盖，不再换 id 追加（否则会出现两条一模一样的音轨）。主机侧 `music_compose(save, replace=false)` 对同 id 轨道也按 `replace_tracks` 处理。
 - 工具容错：`music_put_track` 遇到 `start + duration 超出全曲 duration` 会自动扩展 duration（结果里 `duration_extended_to`），不要退回「报错让模型重试」。
+- 长轨分段读写（`registry.rs`）：`music_projects(project_id, track_id)` 读单轨，事件数 > 220 时自动只返回开头 16 个整小节（`bars_returned` / `total_events` / `events_returned` / `truncated` / `next_bars`，hint 里写明怎么继续）；`bars=[起, 止]`（从 1 起、闭区间，`parse_bars` 也接受 `"17-32"`）只读这一段。`music_put_track(…, bars=[起, 止])` 分段替换：只换这一段里起音的事件，其余小节原样保留，沿用原轨的名称 / 音色 / 音量，新事件 id 一律重新生成，事件越界直接拒绝；结果带 `partial / bars / replaced_events / kept_events`。整谱读取（`project_view`）超过 300 个音符或 40 KB 时省略事件明细只给摘要。`compact_result` 的阈值放到字段 60 KB / 数组 600 条（单轨按段读取的结果必须完整到达模型——曾经的失败：134 小节的和弦轨被整个省略，模型只能「请用户提供 JSON」）；Router 在 edit_track 模式下模型只回文字没写工程时提醒一次（不能向用户索要数据、按 bars 分段读再写）。`beats_per_bar` = 分子 × 4 / 分母。
 - 界面没有新手引导遮罩（已移除），不要重新加自动弹出的引导。
 
 ## 验证
 
 ```powershell
-cargo test                                   # 146 个单元测试
+cargo test                                   # 151 个单元测试
 node --test plugin/dsh-music-composer-iii/tests/bridge-client.test.mjs
 node scripts/verify-api.mjs                  # 主机 API（音色库 / 三种 Agent 模式 / 渲染 / MIDI / 导出 / 网关）
 node scripts/verify-timbres.mjs             # 音色库：目录 pitch_map / 导入与删除音色 / 热加载 / /api/about

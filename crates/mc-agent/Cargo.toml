@@ -1,6 +1,6 @@
 [package]
 name = "mc-agent"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — Agent：music_* 工具契约、任务、大模型路由、提示词与技能、三种编曲模式"
 

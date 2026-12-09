@@ -168,6 +168,7 @@ fn track_summaries(p: &Project) -> Vec<Value> {
 
 fn project_view(rec: &ProjectRecord, project: &Project, include_project: bool) -> Value {
     let score = mc_core::convert::project_to_score(project);
+    let total_events: usize = score.tracks.iter().map(|t| t.events.len()).sum();
     let mut v = json!({
         "project": {"id": rec.id, "name": rec.name, "created_at": rec.created_at, "updated_at": rec.updated_at, "current_version": rec.current_version,
             "versions": rec.versions.iter().rev().take(30).collect::<Vec<_>>()},
@@ -177,38 +178,134 @@ fn project_view(rec: &ProjectRecord, project: &Project, include_project: bool) -
         "key": {"root": project.key, "scale": project.scale, "label": theory::key_label(project.key, &project.scale)},
         "bars": (project.song_end() + project.bar_ticks() - 1) / project.bar_ticks(),
     });
+    // 整谱过大时不把全部音符明细塞进上下文（上下文一长，模型既慢又贵，还容易被省略成「看不到细节」）：
+    // 只给每轨摘要，事件按轨、按小节段用 track_id + bars 读取
+    let score_len = v["score"].to_string().len();
+    if total_events > PROJECT_READ_EVENT_CAP || score_len > 40_000 {
+        v["score"] = json!({
+            "omitted": true,
+            "total_events": total_events,
+            "tracks": score.tracks.iter().map(|t| json!({"id": t.id, "events": t.events.len()})).collect::<Vec<_>>(),
+            "hint": format!("整谱共 {total_events} 个音符，已省略事件明细；需要细节请按轨、按小节段读取：music_projects(project_id, track_id=…, bars=[起, 止])"),
+        });
+    }
     if include_project {
         v["project_json"] = project_json(project);
     }
     v
 }
 
-/// 只返回一条音轨的乐谱视图：大工程整谱超出上下文时，模型可据此读取并改写单轨
-fn track_view(rec: &ProjectRecord, project: &Project, track_id: &str) -> Result<Value, ToolError> {
+/// 整谱读取的事件上限：超过就只给摘要（细节走 track_id + bars）
+const PROJECT_READ_EVENT_CAP: usize = 300;
+/// 单轨读取的事件上限：超过就只返回开头若干整小节（模型按 bars 分段读）
+const TRACK_READ_EVENT_CAP: usize = 220;
+/// 单轨读取自动开窗的小节数
+const TRACK_READ_AUTO_BARS: i64 = 16;
+
+/// 每小节的拍数（四分音符拍）：4/4 → 4，6/8 → 3，3/4 → 3
+pub(crate) fn beats_per_bar(time_sig: [u8; 2]) -> f64 {
+    (time_sig[0].max(1) * 4) as f64 / time_sig[1].max(1) as f64
+}
+
+/// 小节范围（1 起、闭区间）→ 拍区间 `[lo, hi)`，并夹到全曲；返回 (lo, hi, from, to)
+pub(crate) fn bars_to_beats(bars: (i64, i64), time_sig: [u8; 2], total_bars: i64) -> (f64, f64, i64, i64) {
+    let total = total_bars.max(1);
+    let from = bars.0.clamp(1, total);
+    let to = bars.1.clamp(from, total);
+    let b = beats_per_bar(time_sig);
+    ((from - 1) as f64 * b, to as f64 * b, from, to)
+}
+
+/// 解析 `bars` 参数（从 1 起、闭区间）：`[17,32]`、`"17-32"`、`"17..32"`、`"17,32"`、`"17:32"` 都接受
+pub(crate) fn parse_bars(v: Option<&Value>) -> Result<Option<(i64, i64)>, ToolError> {
+    let Some(v) = v else { return Ok(None) };
+    let nums: Vec<i64> = match v {
+        Value::Array(a) => a.iter().filter_map(|x| x.as_i64().or_else(|| x.as_str().and_then(|s| s.trim().parse().ok()))).collect(),
+        Value::String(s) => s.split(|c: char| !c.is_ascii_digit()).filter(|p| !p.is_empty()).filter_map(|p| p.parse().ok()).collect(),
+        Value::Number(n) => vec![n.as_i64().unwrap_or(0)],
+        _ => Vec::new(),
+    };
+    match nums.as_slice() {
+        [a, b] if *a >= 1 && *b >= *a => Ok(Some((*a, *b))),
+        [a] if *a >= 1 => Ok(Some((*a, *a))),
+        _ => Err(ToolError::bad("bars 需要 [起, 止] 两个小节号（从 1 起，闭区间），例如 [17, 32]")),
+    }
+}
+
+fn total_bars_of(project: &Project) -> i64 {
+    (project.song_end() + project.bar_ticks() - 1) / project.bar_ticks()
+}
+
+/// 只返回一条音轨的乐谱视图：大工程整谱超出上下文时，模型可据此读取并改写单轨。
+/// `bars`：只返回这一段小节内起音的事件（长轨必用，否则事件太多会被省略）；
+/// 没给 `bars` 而音轨很长时，自动只返回开头 [`TRACK_READ_AUTO_BARS`] 个整小节，并在 `next_bars` 里告诉模型怎么继续读。
+fn track_view(rec: &ProjectRecord, project: &Project, track_id: &str, bars: Option<(i64, i64)>) -> Result<Value, ToolError> {
     let track = project.track(track_id).ok_or_else(|| ToolError::not_found(format!("轨道不存在：{track_id}")))?;
     let mut score = mc_core::convert::project_to_score(project);
     let summary: Vec<Value> = score.tracks.iter().map(|t| json!({"id": t.id, "name": t.name, "events": t.events.len()})).collect();
     score.tracks.retain(|t| t.id == track_id);
-    score.tracks = score.tracks.into_iter().map(|mut t| {
+    let total_bars = total_bars_of(project);
+    let total_events = score.tracks.first().map(|t| t.events.len()).unwrap_or(0);
+    // 窗口：指定了 bars 就按它；没指定但音轨很长，就自动只取开头几小节
+    let window = match bars {
+        Some(b) => Some((bars_to_beats(b, project.time_sig, total_bars), false)),
+        None if total_events > TRACK_READ_EVENT_CAP => Some((bars_to_beats((1, TRACK_READ_AUTO_BARS), project.time_sig, total_bars), true)),
+        None => None,
+    };
+    let (mut returned, mut from, mut to, mut auto) = (total_events, 1i64, total_bars, false);
+    for t in score.tracks.iter_mut() {
         if let Some(inst) = &t.instrument_id {
             t.synth = mc_core::theory::instrument(inst).map(|i| i.synth.to_string());
         }
-        t
-    }).collect();
-    let v = json!({
+        if let Some(((lo, hi, f, t2), a)) = window {
+            t.events.retain(|e| e.start >= lo && e.start < hi);
+            returned = t.events.len();
+            from = f;
+            to = t2;
+            auto = a;
+        }
+    }
+    let more = window.is_some() && to < total_bars;
+    let next = if more { Some(json!([to + 1, (to + (to - from + 1)).min(total_bars)])) } else { None };
+    let hint = if let Some(((lo, hi, _, _), _)) = window {
+        let mut hint = format!(
+            "音轨共 {total_bars} 小节、{total_events} 个音符{}；本次只返回第 {from}–{to} 小节（拍 {:.2}–{:.2}）内起音的 {returned} 个音符。",
+            if auto { "（较长，已自动只取开头段）" } else { "" },
+            lo,
+            hi
+        );
+        if let Some(n) = &next {
+            hint.push_str(&format!("继续读后面的段落：music_projects(project_id, track_id, bars=[{}, {}])。", n[0], n[1]));
+        }
+        hint.push_str(&format!("改写这一段：music_put_track(project_id, track={{id, events}}, bars=[{from}, {to}])，只替换这一段、其余小节保持不变；每段不超过 32 小节，不要一次提交整轨。"));
+        hint
+    } else {
+        "score.tracks 只含这一条轨道，可直接修改后交给 music_put_track(track=score.tracks[0])；不要往 track 里加字段（Schema 严格）。".to_string()
+    };
+    let mut v = json!({
         "project_id": rec.id,
         "current_version_id": rec.current_version,
         "track_id": track.id,
         "track_name": track.name,
         "track_instrument": track.inst,
         "track_summary": {"notes": track.note_count(), "clips": track.clips.len(), "is_drum": track.is_drum(), "vol": track.vol, "pan": track.pan,
-            "bars": (project.song_end() + project.bar_ticks() - 1) / project.bar_ticks()},
+            "bars": total_bars},
         "all_tracks": summary,
         "score": serde_json::to_value(&score).unwrap_or(Value::Null),
         "bpm": project.bpm,
         "key": {"root": project.key, "scale": project.scale, "label": theory::key_label(project.key, &project.scale)},
-        "hint": "score.tracks 只含这一条轨道，可直接修改后交给 music_put_track(track=score.tracks[0])；不要往 track 里加字段（Schema 严格）。",
+        "hint": hint,
     });
+    if window.is_some() {
+        v["bars_returned"] = json!([from, to]);
+        v["total_bars"] = json!(total_bars);
+        v["total_events"] = json!(total_events);
+        v["events_returned"] = json!(returned);
+        v["truncated"] = json!(more);
+        if let Some(n) = next {
+            v["next_bars"] = n;
+        }
+    }
     Ok(v)
 }
 
@@ -374,10 +471,16 @@ pub fn dispatch(ctx: &Arc<ToolContext>, name: &str, params: Value) -> Result<Val
             match str_param(&params, "project_id") {
                 Some(id) => {
                     let (rec, _, p) = load_current(ctx, id)?;
-                    // track_id：只返回这一条音轨的乐谱（整谱过大时用它读单轨）
+                    // track_id：只返回这一条音轨的乐谱（整谱过大时用它读单轨）；bars：只读这一段小节（长轨分段读）
+                    let bars = parse_bars(params.get("bars"))?;
                     let v = match str_param(&params, "track_id") {
-                        Some(tid) => track_view(&rec, &p, &tid)?,
-                        None => project_view(&rec, &p, opt_bool(&params, "include_project")),
+                        Some(tid) => track_view(&rec, &p, &tid, bars)?,
+                        None => {
+                            if bars.is_some() {
+                                return Err(ToolError::bad("bars 需要配合 track_id 使用：music_projects(project_id, track_id, bars=[起, 止])"));
+                            }
+                            project_view(&rec, &p, opt_bool(&params, "include_project"))
+                        }
                     };
                     ctx.store.log_event("tool", &json!({"tool": name, "project_id": id}));
                     Ok(v)
@@ -419,9 +522,49 @@ pub fn dispatch(ctx: &Arc<ToolContext>, name: &str, params: Value) -> Result<Val
         }
         "music_put_track" => {
             let project_id = str_param(&params, "project_id").ok_or_else(|| ToolError::bad("需要 project_id"))?;
-            let raw = params.get("track").cloned().ok_or_else(|| ToolError::bad("需要 track（整轨 JSON：{id, events:[…]}）。只做移调 / 换音色 / 力度等简单编辑时，请改用 music_edit_track(project_id, track_id, instruction)"))?;
-            let st: ScoreTrack = serde_json::from_value(crate::coerce::score_track(&raw)).map_err(|e| ToolError::new("SCHEMA_INVALID", format!("音轨 JSON 不符合 Track Schema：{e}")))?;
+            let raw = params.get("track").cloned().ok_or_else(|| ToolError::bad("需要 track（整轨 JSON：{id, events:[…]}）。只做移调 / 换音色 / 力度等简单编辑时，请改用 music_edit_track(project_id, track_id, instruction)；长轨分段改写时加 bars=[起, 止]"))?;
+            let mut st: ScoreTrack = serde_json::from_value(crate::coerce::score_track(&raw)).map_err(|e| ToolError::new("SCHEMA_INVALID", format!("音轨 JSON 不符合 Track Schema：{e}")))?;
             let (_, _, mut project) = load_current(ctx, project_id)?;
+            // bars=[起, 止]：分段替换——只换这一段小节里起音的事件，其余小节原样保留（长轨不必一次提交整轨）
+            let mut partial: Option<(i64, i64, usize, usize)> = None;
+            if let Some(b) = parse_bars(params.get("bars"))? {
+                let total_bars = total_bars_of(&project);
+                let (lo, hi, from, to) = bars_to_beats(b, project.time_sig, total_bars);
+                for e in &st.events {
+                    if !(e.start >= lo && e.start < hi) {
+                        return Err(ToolError::bad(format!("bars=[{from},{to}] 时事件必须落在第 {from}–{to} 小节内（拍 {lo:.2}–{hi:.2}）；有事件起点在 {:.2} 拍，越界", e.start)));
+                    }
+                }
+                let Some(mut cur) = mc_core::convert::project_to_score(&project).tracks.into_iter().find(|t| t.id == st.id) else {
+                    return Err(ToolError::not_found(format!("分段替换需要已有轨道：{} 不存在（新增轨道请不要带 bars）", st.id)));
+                };
+                let before = cur.events.len();
+                cur.events.retain(|e| !(e.start >= lo && e.start < hi));
+                let kept = cur.events.len();
+                // 模型只给 {id, events} 时沿用原轨的名称 / 音色 / 音量，不让一次分段改写把这些冲掉
+                if st.name.trim().is_empty() {
+                    st.name = cur.name.clone();
+                }
+                if st.instrument_id.is_none() && st.synth.is_none() {
+                    st.instrument_id = cur.instrument_id.clone();
+                    st.synth = cur.synth.clone();
+                }
+                st.is_drum = cur.is_drum;
+                st.gain = cur.gain;
+                st.pan = cur.pan;
+                st.mute = cur.mute;
+                st.solo = cur.solo;
+                let incoming = st.events.len();
+                // 音符 id 全曲唯一：新来的事件一律换成新 id，不和保留段 / 其它轨撞
+                for e in st.events.iter_mut() {
+                    e.id = mc_core::model::new_id();
+                }
+                cur.events.extend(st.events.iter().cloned());
+                cur.events.sort_by(|a, b| a.start.partial_cmp(&b.start).unwrap_or(std::cmp::Ordering::Equal).then(a.pitch.partial_cmp(&b.pitch).unwrap_or(std::cmp::Ordering::Equal)));
+                st.events = cur.events;
+                partial = Some((from, to, incoming, kept));
+                let _ = before;
+            }
             // 用当前工程的时长 / 音符集合校验这条轨
             let mut score = mc_core::convert::project_to_score(&project);
             score.tracks.retain(|t| t.id != st.id);
@@ -468,9 +611,14 @@ pub fn dispatch(ctx: &Arc<ToolContext>, name: &str, params: Value) -> Result<Val
                     project.tracks.push(nt);
                 }
             }
-            let v = ctx.store.save_version(project_id, str_param(&params, "base_version_id"), project, str_param(&params, "label").unwrap_or(if added { "新增音轨" } else { "替换音轨" }), "agent", str_param(&params, "command_id"), None)?;
+            let default_label = match partial {
+                Some((from, to, _, _)) => format!("分段改写 第 {from}–{to} 小节"),
+                None if added => "新增音轨".to_string(),
+                None => "替换音轨".to_string(),
+            };
+            let v = ctx.store.save_version(project_id, str_param(&params, "base_version_id"), project, str_param(&params, "label").unwrap_or(&default_label), "agent", str_param(&params, "command_id"), None)?;
             ctx.store.log_event("tool", &json!({"tool": name, "project_id": project_id, "version_id": v.id, "track_id": track_id}));
-            Ok(json!({
+            let mut out = json!({
                 "project_id": project_id,
                 "version_id": v.id,
                 "track_id": track_id,
@@ -479,7 +627,15 @@ pub fn dispatch(ctx: &Arc<ToolContext>, name: &str, params: Value) -> Result<Val
                 "note": if extended > 0.0 { format!("音轨比原 duration 长，已把全曲时长扩到 {extended:.3} 拍") } else { String::new() },
                 "warnings": warnings,
                 "tracks": track_summaries(&v.project),
-            }))
+            });
+            if let Some((from, to, incoming, kept)) = partial {
+                out["partial"] = json!(true);
+                out["bars"] = json!([from, to]);
+                out["replaced_events"] = json!(incoming);
+                out["kept_events"] = json!(kept);
+                out["note"] = json!(format!("已替换第 {from}–{to} 小节的 {incoming} 个音符，其余 {kept} 个音符保持不变；继续下一段时先 music_projects(track_id, bars=[…]) 读那一小节再改写"));
+            }
+            Ok(out)
         }
         "music_harmonize" => {
             let has_project = str_param(&params, "project_id").is_some();
@@ -777,4 +933,144 @@ pub fn export_path(ctx: &ToolContext, project_id: &str, version_id: &str) -> Pat
 /// 项目 ID → 版本映射（供测试与状态面板）
 pub fn version_index(ctx: &ToolContext, project_id: &str) -> Result<HashMap<String, mc_store::VersionSummary>, ToolError> {
     Ok(ctx.store.versions_map(project_id)?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `bars` 小节长（4/4，每小节 n 个四分音符）、每小节 `per_bar` 个音符的钢琴轨
+    fn long_project(bars: i64, per_bar: i64) -> Project {
+        let mut p = Project::new("长轨测试");
+        p.bpm = 120.0;
+        p.time_sig = [4, 4];
+        let mut tr = mc_core::model::Track::new("piano", "和弦", "#6e8bff");
+        tr.id = "mc3_chords".into();
+        let mut clip = mc_core::model::Clip::new(0, (bars * 4 * theory::PPQ) as i64);
+        for b in 0..bars {
+            for k in 0..per_bar {
+                let tick = (b * 4 + k) * theory::PPQ;
+                clip.notes.push(mc_core::model::Note { id: format!("n{b}_{k}"), p: 60 + (k as i64), s: tick, l: theory::PPQ, v: 100, m: false });
+            }
+        }
+        tr.clips.push(clip);
+        p.tracks.push(tr);
+        p
+    }
+
+    fn rec_of(p: &Project) -> ProjectRecord {
+        // 每次调用用独立资料库目录：多个测试并行时不能共用同一个目录
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("mc3-registry-test-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Store::open(&dir).unwrap();
+        let (rec, _) = store.create_project("长轨测试", Some(p.clone()), "test").unwrap();
+        let _ = std::fs::remove_dir_all(&dir);
+        rec
+    }
+
+    #[test]
+    fn bars_params_and_beats() {
+        assert_eq!(parse_bars(None).unwrap(), None);
+        assert_eq!(parse_bars(Some(&json!([17, 32]))).unwrap(), Some((17, 32)));
+        assert_eq!(parse_bars(Some(&json!("17-32"))).unwrap(), Some((17, 32)));
+        assert_eq!(parse_bars(Some(&json!("17..32"))).unwrap(), Some((17, 32)));
+        assert_eq!(parse_bars(Some(&json!("17,32"))).unwrap(), Some((17, 32)));
+        assert_eq!(parse_bars(Some(&json!(["5", "8"]))).unwrap(), Some((5, 8)));
+        assert_eq!(parse_bars(Some(&json!([7]))).unwrap(), Some((7, 7)));
+        assert!(parse_bars(Some(&json!([32, 17]))).is_err(), "起必须 ≤ 止");
+        assert!(parse_bars(Some(&json!([0, 4]))).is_err(), "从 1 起");
+        assert!(parse_bars(Some(&json!("abc"))).is_err());
+        // 4/4：第 17–32 小节 = 拍 64..128；越界夹到全曲
+        assert_eq!(bars_to_beats((17, 32), [4, 4], 40), (64.0, 128.0, 17, 32));
+        assert_eq!(bars_to_beats((1, 999), [4, 4], 3), (0.0, 12.0, 1, 3));
+        // 6/8：每小节 3 拍
+        assert_eq!(bars_to_beats((2, 2), [6, 8], 8), (3.0, 6.0, 2, 2));
+    }
+
+    #[test]
+    fn long_track_is_windowed_with_next_bars() {
+        let p = long_project(60, 4); // 240 个音符 > 220（每小节正好 4 个，不跨小节）
+        let rec = rec_of(&p);
+        let v = track_view(&rec, &p, "mc3_chords", None).unwrap();
+        assert_eq!(v["total_events"], 240);
+        assert_eq!(v["bars_returned"], json!([1, 16]), "没给 bars 时自动只取开头 16 小节");
+        assert_eq!(v["events_returned"], 64);
+        assert_eq!(v["truncated"], true);
+        assert_eq!(v["next_bars"], json!([17, 32]));
+        assert!(v["hint"].as_str().unwrap().contains("bars=[17, 32]"), "{}", v["hint"]);
+        assert_eq!(v["score"]["tracks"][0]["events"].as_array().unwrap().len(), 64);
+        // 指定 bars=[17,32]：正好这一段的 64 个
+        let v = track_view(&rec, &p, "mc3_chords", Some((17, 32))).unwrap();
+        assert_eq!(v["bars_returned"], json!([17, 32]));
+        assert_eq!(v["events_returned"], 64);
+        assert_eq!(v["truncated"], true);
+        assert_eq!(v["next_bars"], json!([33, 48]));
+        let first = v["score"]["tracks"][0]["events"][0]["start"].as_f64().unwrap();
+        assert_eq!(first, 64.0, "第一个音符从第 17 小节起");
+        // 最后一段：truncated=false、没有 next_bars
+        let v = track_view(&rec, &p, "mc3_chords", Some((49, 60))).unwrap();
+        assert_eq!(v["events_returned"], 48);
+        assert_eq!(v["truncated"], false);
+        assert!(v.get("next_bars").is_none());
+        assert!(track_view(&rec, &p, "mc3_chords", Some((1, 3))).is_ok());
+        assert!(track_view(&rec, &p, "不存在的轨", None).is_err());
+    }
+
+    #[test]
+    fn short_track_and_small_project_are_not_windowed() {
+        let mut p = long_project(4, 2);
+        let rec = rec_of(&p);
+        let v = track_view(&rec, &p, "mc3_chords", None).unwrap();
+        assert!(v.get("bars_returned").is_none(), "短轨整轨返回");
+        assert_eq!(v["score"]["tracks"][0]["events"].as_array().unwrap().len(), 8);
+        let full = project_view(&rec, &p, false);
+        assert!(full["score"]["tracks"].is_array(), "小工程整谱照常返回");
+        // 大工程：整谱省略，只留摘要和提示
+        let big = long_project(60, 6);
+        let rec = rec_of(&big);
+        let full = project_view(&rec, &big, false);
+        assert_eq!(full["score"]["omitted"], true);
+        assert_eq!(full["score"]["total_events"], 360);
+        assert!(full["score"]["hint"].as_str().unwrap().contains("bars=[起, 止]"));
+        assert!(full["tracks"].as_array().unwrap().len() == 1, "每轨摘要仍在");
+    }
+
+    #[test]
+    fn put_track_with_bars_replaces_only_that_range() {
+        let dir = std::env::temp_dir().join(format!("mc3-put-bars-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(Store::open(&dir).unwrap());
+        let ctx = ToolContext::new(store, Arc::new(JobRegistry::new()), Arc::new(NoRenderer), Box::new(|| (false, String::new(), String::new())));
+        let (rec, _) = ctx.store.create_project("分段", Some(long_project(8, 2)), "test").unwrap();
+        // 第 3–4 小节换成 4 个新音符（拍 8..16）
+        let events: Vec<Value> = (0..4).map(|i| json!({"id": format!("x{i}"), "start": 8.0 + i as f64, "duration": 1.0, "pitch": 64, "velocity": 0.7})).collect();
+        let out = dispatch(&ctx, "music_put_track", json!({"project_id": rec.id, "track": {"id": "mc3_chords", "name": "和弦", "instrument_id": "piano", "events": events}, "bars": [3, 4]})).unwrap();
+        assert_eq!(out["partial"], true);
+        assert_eq!(out["bars"], json!([3, 4]));
+        assert_eq!(out["replaced_events"], 4);
+        assert_eq!(out["kept_events"], 12);
+        let (_, p) = ctx.store.current(&rec.id).unwrap();
+        let tr = p.track("mc3_chords").unwrap();
+        assert_eq!(tr.name, "和弦", "分段改写不冲掉轨道名 / 音色");
+        assert_eq!(tr.inst, "piano");
+        let score = mc_core::convert::project_to_score(&p);
+        let ev = &score.tracks[0].events;
+        assert_eq!(ev.len(), 16);
+        assert!(ev.iter().filter(|e| (8.0..16.0).contains(&e.start)).all(|e| e.pitch == 64.0), "段内是新音符");
+        assert!(ev.iter().filter(|e| !(8.0..16.0).contains(&e.start)).all(|e| e.pitch != 64.0), "段外原样保留");
+        let ids: std::collections::HashSet<&str> = ev.iter().map(|e| e.id.as_str()).collect();
+        assert_eq!(ids.len(), 16, "音符 id 不重复");
+        // 事件越界 → 拒绝
+        let bad = dispatch(&ctx, "music_put_track", json!({"project_id": rec.id, "track": {"id": "mc3_chords", "events": [{"id": "y", "start": 20.0, "duration": 1.0, "pitch": 62}]}, "bars": [1, 2]}));
+        assert!(bad.is_err());
+        // 不存在的轨道不能分段替换
+        let none = dispatch(&ctx, "music_put_track", json!({"project_id": rec.id, "track": {"id": "nope", "events": []}, "bars": [1, 2]}));
+        assert!(none.is_err());
+        // 整谱读取超过上限的工程：音乐工具层给的是摘要，不是 60 KB 的事件
+        let view = dispatch(&ctx, "music_projects", json!({"project_id": rec.id})).unwrap();
+        assert!(view["score"]["tracks"].is_array() || view["score"]["omitted"] == true);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 }

@@ -1,6 +1,6 @@
 [package]
 name = "mc-core"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — 乐理、乐谱数据模型、校验与格式转换"
 

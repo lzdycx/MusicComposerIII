@@ -2,7 +2,7 @@
 # 产出：output\MusicComposerIII-Setup-<版本>.exe（自解压安装程序，含程序 / 界面 / 全量音色库）
 param(
     [switch]$SkipBuild,
-    [string]$Version = '0.1.13'
+    [string]$Version = '0.1.14'
 )
 $ErrorActionPreference = 'Continue'
 $root = Split-Path -Parent $PSScriptRoot

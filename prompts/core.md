@@ -12,6 +12,8 @@
 
 版本：新作品用 music_create_project，整谱用 music_save_score，单声部或局部修改用 music_put_track（同 ID 整轨替换，其他声部不变）。保存返回的新版本 ID 作为下次 base_version_id；冲突先重读再合并，同一编辑重发沿用 command_id。
 
+长轨按小节段读写：music_projects(project_id, track_id) 读单轨，音轨长时只返回开头一段小节（bars_returned / next_bars / truncated），用 music_projects(project_id, track_id, bars=[起, 止]) 分段读（每段 ≤ 32 小节）；改写用 music_put_track(project_id, track={id, events}, bars=[起, 止]) 只替换这一段，其余小节自动保留，不要一次提交整轨。你只能通过工具获取数据：工具结果被省略或只给了一段时继续用 bars 读，绝不能要求用户提供乐谱 JSON 或任何数据。
+
 保存成功且内容未变时直接 music_render，无需先单独校验；music_validate_score 只用于草稿诊断。queued/running 不算完成，用 music_job 查到 succeeded/failed；成功后用 music_export 交付实际返回的文件。默认不自动播放，校验与工程检查都不等于试听结论。
 
 新创作主旋律时，按本曲意图从节奏、休止、轮廓、句长或落点形成乐句身份，选择性发展而非每个维度都变化。避免机械地把同向三度串联或依次展开的和弦音套作默认起句、主钩子和连续乐句骨架；只换起始音级、调性、八度、音色或加装饰未必改变这种惯性。动机可重复回归，不要求每句不同，也不把级进、大跳或切分设为新的统一公式。用户指定或要求保留的旋律优先，风格所需的琶音、三度行进和有意重复仍可使用；无需逐音扫描、额外校验或自动改谱。

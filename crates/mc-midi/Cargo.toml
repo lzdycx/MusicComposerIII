@@ -1,6 +1,6 @@
 [package]
 name = "mc-midi"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — 标准 MIDI 文件导入 / 导出（纯 Rust）"
 

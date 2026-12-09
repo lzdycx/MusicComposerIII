@@ -37,7 +37,7 @@ pub fn router_system_prompt(mode: &str, subagent: bool) -> String {
             "\n当前模式：辅助润色。先 music_projects 读取工程，判断缺什么（鼓、低音、铺底、动态、和声），再用 music_polish（可先 save=false 预览 changes）做最少且针对性的修改；可用预设 warm/fuller/groove/smooth/cinematic。不要重写用户已有的旋律，除非用户明确要求。\n",
         ),
         "edit_track" => out.push_str(
-            "\n当前模式：指定音轨编辑。只允许改动目标音轨：用 music_put_track 提交该轨完整内容（base_version_id 用最近保存返回的版本），或 music_polish 并把 track_ids 限定为目标轨。其它轨道的任何改动都会被拒绝。先 music_projects 读取目标轨现状与调性、和弦。\n",
+            "\n当前模式：指定音轨编辑。只允许改动目标音轨，其它轨道的任何改动都会被拒绝。先 music_projects(project_id, track_id) 读取目标轨现状与调性；音轨长时它只返回开头一段小节（bars_returned / next_bars），用 music_projects(project_id, track_id, bars=[起, 止]) 按小节段读取。改写长轨不要一次提交整轨：每读一段就用 music_put_track(project_id, track={id, events}, bars=[起, 止]) 分段替换（每段 ≤ 32 小节，events 只含这一段的音符）；短的音轨才用 music_put_track 整轨替换。换音色 / 移调 / 力度 / 量化这类编辑直接 music_edit_track(project_id, track_id, instruction)。你不能要求用户提供乐谱 JSON 或任何数据——只能通过工具读取。\n",
         ),
         _ => {}
     }

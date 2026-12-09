@@ -15,11 +15,11 @@
 ## 安装
 
 ```powershell
-# 1) 构建 + 打包（产出 output\MusicComposerIII-Setup-0.1.13.exe）
+# 1) 构建 + 打包（产出 output\MusicComposerIII-Setup-0.1.14.exe）
 .\scripts\package.ps1
 
 # 2) 安装（双击安装包也可以；静默安装用于批量部署）
-.\output\MusicComposerIII-Setup-0.1.13.exe --silent
+.\output\MusicComposerIII-Setup-0.1.14.exe --silent
 
 # 3) 从开始菜单「Music Composer III」启动，或：
 & "$env:LOCALAPPDATA\Programs\MusicComposerIII\music-composer-iii-app.exe"
@@ -30,7 +30,7 @@
 
 ```powershell
 # 卸载（也可以用「设置 → 应用」）
-.\output\MusicComposerIII-Setup-0.1.13.exe --uninstall --silent
+.\output\MusicComposerIII-Setup-0.1.14.exe --uninstall --silent
 ```
 
 ## 界面
@@ -188,7 +188,7 @@ docs/                architecture.md、analysis/（对 Ⅱ 的技术规格）、
 ## 验证
 
 ```powershell
-cargo test                                   # 146 个单元测试
+cargo test                                   # 151 个单元测试
 node scripts/verify-api.mjs                  # 主机 API（含音色库、渲染、MIDI、导出、Agent 三种模式、网关鉴权）
 node scripts/verify-timbres.mjs             # 音色库：音高图谱、导入 / 删除音色、热加载、「关于」
 node scripts/verify-mcp.mjs                  # MCP stdio 行协议

@@ -184,6 +184,40 @@ try {
   const guardSteps = (await api('/api/agent/jobs/' + r4.json.job_id)).json.progress || [];
   ok(guardSteps.some((p) => /拦截越界调用/.test(p.message || '')), '守卫拦截记录：' + (guardSteps.find((p) => /拦截越界调用/.test(p.message || ''))?.message || '无'));
 
+  // 5) 长轨分段改写（曾经的失败：134 小节的和弦轨被整个省略，模型「请用户提供 JSON」后放弃）
+  //    现在单轨读取自动开窗（bars_returned / next_bars），模型按 bars 分段 music_put_track，其余小节原样保留
+  {
+    const notes = [];
+    for (let b = 0; b < 40; b++) for (let k = 0; k < 6; k++) notes.push({ id: `n${b}_${k}`, p: 60 + k, s: (b * 4 * 2 + k) * 240, l: 240, v: 100 });
+    const longProj = { name: '长轨测试', bpm: 120, timeSig: [4, 4], key: 0, scale: 'major', master: 0.8, loop: { on: false, start: 0, end: 0 }, tracks: [{ id: 'chords', name: '和弦', inst: 'piano', color: '#6e8bff', vol: 0.8, pan: 0, rev: 0.2, dly: 0, mute: false, solo: false, clips: [{ id: 'c1', name: 'A', start: 0, len: 40 * 1920, notes }] }] };
+    const made = await api('/api/project', { method: 'PUT', body: { project: longProj } });
+    const lpid = made.json.project_id;
+    const newEvents = Array.from({ length: 8 }, (_, i) => ({ id: `x${i}`, start: i, duration: 1, pitch: 72, velocity: 0.8 }));
+    let sawWindow = null;
+    responder = (body) => {
+      const rs = rounds(body);
+      if (rs === 0) return toolCall('music_projects', { project_id: lpid, track_id: 'chords' });
+      if (rs === 1) {
+        const r = toolResults(body)[0] || {};
+        sawWindow = r;
+        return toolCall('music_put_track', { project_id: lpid, track: { id: 'chords', events: newEvents }, bars: [1, 8] });
+      }
+      return finalText('已分段改写第 1–8 小节。');
+    };
+    const rl = await api('/api/agent/run', { method: 'POST', body: { mode: 'edit_track', project_id: lpid, track_ids: ['chords'], brief: '把第 1–8 小节的和弦改写一下', use_llm: true, permission: 'bypass' } });
+    const jl = await waitJob(rl.json.job_id);
+    ok(jl.status === 'succeeded', `长轨编辑任务 ${jl.status}：${(jl.error || '').slice(0, 80)}`);
+    ok(sawWindow && Array.isArray(sawWindow.bars_returned) && sawWindow.bars_returned[0] === 1 && sawWindow.events_returned < sawWindow.total_events, `单轨读取自动开窗：第 ${sawWindow?.bars_returned?.join('–')} 小节 ${sawWindow?.events_returned}/${sawWindow?.total_events} 个音符，next_bars=${JSON.stringify(sawWindow?.next_bars)}`);
+    ok(sawWindow && sawWindow.score && Array.isArray(sawWindow.score.tracks) && sawWindow.score.tracks[0].events.length === sawWindow.events_returned, '工具结果里的乐谱明细完整到达模型（没有被省略）');
+    const after = (await api('/api/project?project_id=' + lpid)).json.project;
+    const tr = after.tracks.find((t) => String(t.id) === 'chords');
+    const allNotes = tr.clips.flatMap((c) => c.notes);
+    const inRange = tr.clips.flatMap((c) => c.notes).filter((n) => n.s < 8 * 1920);
+    const outside = tr.clips.flatMap((c) => c.notes).filter((n) => n.s >= 8 * 1920);
+    ok(inRange.length === 8 && inRange.every((n) => n.p === 72), `第 1–8 小节换成 ${inRange.length} 个新音符`);
+    ok(outside.length === 40 * 6 - 8 * 6 && outside.every((n) => n.p < 72), `其余小节 ${outside.length} 个音符原样保留`);
+  }
+
   /* ---- 6) 与 DSH 同款的模型目录 ---- */
   const models = (await api('/api/models')).json;
   ok(models.providers.length >= 30, `模型目录：${models.providers.length} 个 provider / ${models.providers.reduce((n, p) => n + p.models.length, 0)} 个模型`);

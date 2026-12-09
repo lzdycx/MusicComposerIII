@@ -1,6 +1,6 @@
 [package]
 name = "mc-store"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — 资料库存储：项目、不可变版本、设置与主机锁"
 

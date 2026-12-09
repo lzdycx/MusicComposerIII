@@ -443,7 +443,15 @@ fn parse_args(raw: &Value) -> Result<Value, String> {
     }
 }
 
-/// 压缩过大的工具结果：先去掉整谱 / 整工程，再截断长数组
+/// 工具结果里单个大字段（乐谱 / 工程）允许的上限：单轨按小节段读取的结果必须能完整到达模型，
+/// 否则模型「看不到音符明细」就只能放弃（曾经的失败：134 小节的和弦轨被整个省略）。
+const COMPACT_FIELD_LIMIT: usize = 60_000;
+/// 工具结果里数组允许的上限（音符列表动辄几百条，不能按 12 条截断）
+const COMPACT_ARRAY_ITEMS: usize = 600;
+const COMPACT_ARRAY_LIMIT: usize = 60_000;
+
+/// 压缩过大的工具结果：先去掉整谱 / 整工程，再截断长数组。
+/// 阈值放得比较宽：工具自身（`music_projects` 的 track_id + bars）已经控制了输出大小，这里只是兜底。
 pub fn compact_result(v: &Value, limit: usize) -> Value {
     let text = v.to_string();
     if text.len() <= limit {
@@ -453,17 +461,17 @@ pub fn compact_result(v: &Value, limit: usize) -> Value {
     if let Some(obj) = c.as_object_mut() {
         for key in ["project_json", "project", "score", "analysis", "changes"] {
             if let Some(big) = obj.get(key) {
-                if big.to_string().len() > 2000 {
-                    let summary = json!({"omitted": true, "bytes": big.to_string().len(), "hint": "内容过长已省略；需要细节请用 music_projects 读取单个音轨或 music_agent_jobs 查看变更摘要"});
+                if big.to_string().len() > COMPACT_FIELD_LIMIT {
+                    let summary = json!({"omitted": true, "bytes": big.to_string().len(), "hint": "内容过长已省略；请按轨、按小节段读取：music_projects(project_id, track_id, bars=[起, 止])，每次不超过 32 小节；变更摘要可用 music_agent_jobs 查看"});
                     obj.insert(key.to_string(), summary);
                 }
             }
         }
         for val in obj.values_mut() {
             if let Some(arr) = val.as_array_mut() {
-                if arr.len() > 12 && serde_json::to_string(&*arr).map(|s| s.len()).unwrap_or(0) > 3000 {
+                if arr.len() > COMPACT_ARRAY_ITEMS && serde_json::to_string(&*arr).map(|s| s.len()).unwrap_or(0) > COMPACT_ARRAY_LIMIT {
                     let n = arr.len();
-                    arr.truncate(12);
+                    arr.truncate(COMPACT_ARRAY_ITEMS);
                     *val = json!({"items": arr, "truncated": true, "total": n});
                 }
             }
@@ -524,6 +532,8 @@ impl<'a> Router<'a> {
         let mut steps: Vec<Value> = Vec::new();
         let mut blocked = 0usize;
         let mut model = resolved.model.clone();
+        let mut saved = false;
+        let mut nudges = 0u32;
         let max_steps = self.llm.cfg.max_steps.clamp(1, 40);
         let observer = Observer::of(self.job.clone()).with_parent(self.parent.clone());
         for round in 0..max_steps {
@@ -537,6 +547,16 @@ impl<'a> Router<'a> {
             }
             if step.tool_calls.is_empty() {
                 let text = if !step.text.is_empty() { step.text } else { assistant_text(&Value::Null) };
+                // 模型只回了文字、一个字都没写进工程（常见：工具结果被省略后就「请用户提供 JSON」）：
+                // 提醒一次——它只能靠工具拿数据，读不到就按小节段读，然后再写。只在指定音轨编辑里提醒
+                //（compose / polish 的嵌套循环里只回文字可能是正常收尾）。
+                if !saved && nudges == 0 && blocked == 0 && self.mode == "edit_track" {
+                    nudges += 1;
+                    self.job.log("warn", "模型没有保存任何修改，提醒它：不能向用户索要数据，按小节段读取后分段改写");
+                    messages.push(json!({"role": "assistant", "content": text}));
+                    messages.push(json!({"role": "user", "content": "你还没有保存任何修改。你不能要求用户提供乐谱 JSON 或任何数据——只能通过工具读取；工具结果被省略或只给了一段，就用 music_projects(project_id, track_id, bars=[起, 止]) 按小节段读取（每段 ≤ 32 小节，按返回的 next_bars 继续），再用 music_put_track(project_id, track={id, events}, bars=[起, 止]) 分段改写；换音色 / 移调 / 力度这类可解析的编辑直接用 music_edit_track(project_id, track_id, instruction)。现在就调用写操作工具，不要再只回复文字。"}));
+                    continue;
+                }
                 return Ok(RouterResult { final_text: text, model, provider: resolved.provider.clone(), api: resolved.api.clone(), steps, rounds: round as u32 + 1, blocked });
             }
             let tool_calls: Vec<Value> = step
@@ -579,7 +599,10 @@ impl<'a> Router<'a> {
                     }
                     self.job.log_step("tool", format!("调用 {} {}", tool_name, brief_args(&args)), Some(json!({"tool": tool_name, "args": args})));
                     let result = dispatch(self.ctx, &tool_name, args.clone()).map_err(|e| e.to_string())?;
-                    let compact = compact_result(&result, 24_000);
+                    if crate::harness::result_changed_project(&tool_name, &result) {
+                        saved = true;
+                    }
+                    let compact = compact_result(&result, 48_000);
                     self.job.log_step("tool", format!("{} 完成", tool_name), Some(json!({"tool": tool_name, "ok": true})));
                     Ok(compact)
                 })();
@@ -630,11 +653,19 @@ mod tests {
         assert!(parse_args(&json!(5)).is_err());
         assert_eq!(assistant_text(&json!([{"type": "text", "text": "a"}, "b"])), "ab");
         let big = json!({"score": {"x": "y".repeat(5000)}, "tracks": (0..40).map(|i| json!({"i": i, "pad": "p".repeat(100)})).collect::<Vec<_>>(), "version_id": "v1"});
+        // 单轨按小节段读取的结果（几千字符的乐谱、几十条音符）必须完整保留：不能因为总长超过 limit 就把乐谱省略掉
         let c = compact_result(&big, 8000);
-        assert_eq!(c["score"]["omitted"], true);
-        assert_eq!(c["tracks"]["truncated"], true);
+        assert_eq!(c["score"]["x"].as_str().unwrap().len(), 5000, "几千字符的乐谱要原样保留");
+        assert_eq!(c["tracks"].as_array().unwrap().len(), 40, "几十条音符 / 摘要不截断");
         assert_eq!(c["version_id"], "v1");
-        assert_eq!(c["tracks"]["total"], 40);
+        // 真的过大（整谱 > 60 KB、数组 > 600 条）才省略 / 截断，并提示按小节段读取
+        let huge = json!({"score": {"x": "y".repeat(70_000)}, "events": (0..700).map(|i| json!({"i": i, "pad": "p".repeat(100)})).collect::<Vec<_>>(), "version_id": "v1"});
+        let c = compact_result(&huge, 100_000);
+        assert_eq!(c["score"]["omitted"], true);
+        assert!(c["score"]["hint"].as_str().unwrap().contains("bars=[起, 止]"));
+        assert_eq!(c["events"]["truncated"], true);
+        assert_eq!(c["events"]["total"], 700);
+        assert_eq!(c["version_id"], "v1");
         let small = json!({"a": 1});
         assert_eq!(compact_result(&small, 100), small);
     }
@@ -722,6 +753,86 @@ mod tests {
         let e = router.run("x").unwrap_err();
         assert_eq!(e.code, "LLM_ERROR");
         assert!(e.message.contains("请求失败"), "连不上的网关应报请求失败：{}", e.message);
+        std::fs::remove_dir_all(&dir).ok();
+    }
+
+    /// 指定音轨编辑里模型只回文字「请用户提供 JSON」：提醒一次后改用 bars 分段改写，而不是直接失败
+    #[test]
+    fn router_nudges_edit_that_asks_user_for_data() {
+        use std::io::{BufRead, BufReader, Read, Write};
+        let dir = std::env::temp_dir().join(format!("mc3-router-nudge-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let store = Arc::new(mc_store::Store::open(&dir).unwrap());
+        let mut project = mc_core::model::Project::new("分段测试");
+        let mut tr = mc_core::model::Track::new("piano", "和弦", "#6e8bff");
+        tr.id = "t1".into();
+        let mut clip = mc_core::model::Clip::new(0, 16 * 480);
+        for i in 0..8 {
+            clip.notes.push(mc_core::model::Note { id: format!("n{i}"), p: 60 + i, s: i * 480, l: 480, v: 100, m: false });
+        }
+        tr.clips.push(clip);
+        project.tracks.push(tr);
+        let (rec, _) = store.create_project("分段测试", Some(project), "test").unwrap();
+        let pid = rec.id.clone();
+        let jobs = Arc::new(crate::jobs::JobRegistry::new());
+        let ctx = ToolContext::new(store, jobs, Arc::new(crate::registry::NoRenderer), Box::new(|| (false, String::new(), String::new())));
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let pid_mock = pid.clone();
+        let handle = std::thread::spawn(move || {
+            for i in 0..4 {
+                let (stream, _) = listener.accept().unwrap();
+                let mut w = stream.try_clone().unwrap();
+                let mut reader = BufReader::new(stream);
+                let mut line = String::new();
+                let mut len = 0usize;
+                loop {
+                    line.clear();
+                    if reader.read_line(&mut line).unwrap() == 0 {
+                        break;
+                    }
+                    if line == "\r\n" {
+                        break;
+                    }
+                    if let Some(l) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+                        len = l.trim().parse().unwrap_or(0);
+                    }
+                }
+                let mut body = vec![0u8; len];
+                reader.read_exact(&mut body).unwrap();
+                let text = String::from_utf8_lossy(&body).to_string();
+                let call = |name: &str, args: Value| {
+                    json!({"model": "mock", "choices": [{"message": {"role": "assistant", "content": null, "tool_calls": [{"id": format!("c{i}"), "type": "function", "function": {"name": name, "arguments": args.to_string()}}]}}]})
+                };
+                let resp = match i {
+                    0 => call("music_projects", json!({"project_id": pid_mock, "track_id": "t1"})),
+                    1 => {
+                        assert!(text.contains("bars_returned") || text.contains("hint"), "单轨读取结果带分段提示：{}", &text[text.len().saturating_sub(600)..]);
+                        json!({"model": "mock", "choices": [{"message": {"role": "assistant", "content": "请提供 t1 的单轨乐谱 JSON，包含完整的 events。"}}]})
+                    }
+                    2 => {
+                        assert!(text.contains("你不能要求用户提供乐谱 JSON"), "第二次要收到提醒：{}", &text[text.len().saturating_sub(800)..]);
+                        call("music_put_track", json!({"project_id": pid_mock, "track": {"id": "t1", "events": [{"id": "a", "start": 0.0, "duration": 1.0, "pitch": 72, "velocity": 0.8}]}, "bars": [1, 1]}))
+                    }
+                    _ => {
+                        assert!(text.contains("replaced_events"), "分段改写的结果要回填给模型");
+                        json!({"model": "mock", "choices": [{"message": {"role": "assistant", "content": "已分段改写第 1 小节。"}}]})
+                    }
+                };
+                let out = resp.to_string();
+                write!(w, "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{}", out.len(), out).unwrap();
+            }
+        });
+        let job = crate::jobs::Job::new("test", Value::Null);
+        let router = Router { ctx: &ctx, llm: LlmClient::new(LlmConfig { endpoint: format!("http://{addr}"), model: "mock".into(), max_steps: 6, ..Default::default() }), job: job.clone(), parent: None, mode: "edit_track", allowed: None, guard: None, subagent: false, defaults: json!({"project_id": pid}) };
+        let r = router.run("把第一小节改一下").unwrap();
+        handle.join().unwrap();
+        assert_eq!(r.final_text, "已分段改写第 1 小节。");
+        assert_eq!(r.steps.len(), 2, "读一次 + 分段写一次");
+        assert_eq!(r.steps[1]["tool"], "music_put_track");
+        let (_, p) = ctx.store.current(&pid).unwrap();
+        assert_eq!(p.track("t1").unwrap().note_count(), 5, "第 1 小节换成 1 个新音符，第 2 小节的 4 个保留");
+        assert!(job.to_json(false)["progress"].as_array().unwrap().iter().any(|e| e["message"].as_str().unwrap_or("").contains("提醒它")), "日志里有提醒记录");
         std::fs::remove_dir_all(&dir).ok();
     }
 

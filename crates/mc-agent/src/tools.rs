@@ -49,6 +49,11 @@ fn arr(desc: &str) -> Value {
     json!({"type": "array", "description": desc, "items": {"type": "object"}})
 }
 
+/// 整数对（如小节范围 `[起, 止]`）
+fn pair(desc: &str) -> Value {
+    json!({"type": "array", "description": desc, "items": {"type": "integer"}, "minItems": 2, "maxItems": 2})
+}
+
 fn schema(properties: Value, required: &[&str]) -> Value {
     json!({"type": "object", "properties": properties, "required": required, "additionalProperties": false})
 }
@@ -93,8 +98,8 @@ pub fn tool_specs() -> Vec<ToolSpec> {
         tool("music_validate_score", "校验符号乐谱的音符、时序、音色、复音与时长，不渲染；通过不等于听感验收。", json!({"score": obj("v3 JSON 乐谱对象，不是代码或文件路径")}), &["score"], true),
         tool(
             "music_projects",
-            "读取独立资料库中的项目。传 project_id 返回当前乐谱与版本；再加 track_id 只返回这一条音轨的乐谱（整谱过大时用它读单轨，改完交给 music_put_track）。",
-            json!({"project_id": so(PROJECT_ID), "track_id": so("可选：只返回这条音轨的乐谱与摘要"), "include_project": b("同时返回编辑器工程 JSON")}),
+            "读取独立资料库中的项目。传 project_id 返回当前乐谱与版本；再加 track_id 只返回这一条音轨的乐谱（整谱过大时用它读单轨，改完交给 music_put_track）。长轨（音符多时）只返回开头一段小节：按返回的 next_bars / bars=[起, 止] 分段读取。",
+            json!({"project_id": so(PROJECT_ID), "track_id": so("可选：只返回这条音轨的乐谱与摘要"), "bars": pair("可选，配合 track_id：只读这一段小节 [起, 止]（从 1 起，闭区间），如 [17, 32]"), "include_project": b("同时返回编辑器工程 JSON")}),
             &[],
             true,
         ),
@@ -114,8 +119,8 @@ pub fn tool_specs() -> Vec<ToolSpec> {
         ),
         tool(
             "music_put_track",
-            "逐轨新增或替换声部并保存新版本，保留其他声部；适合分段创作和局部修改。",
-            json!({"project_id": s(PROJECT_ID), "base_version_id": so(BASE_VERSION), "command_id": so(COMMAND_ID), "track": obj("完整 Track 对象；同 ID 替换整轨，其他 ID 新增"), "label": so("版本标签")}),
+            "逐轨新增或替换声部并保存新版本，保留其他声部；适合分段创作和局部修改。带 bars 时只替换这一段小节里起音的音符，其余小节原样保留（长轨分段改写用这个，每段不超过 32 小节）。",
+            json!({"project_id": s(PROJECT_ID), "base_version_id": so(BASE_VERSION), "command_id": so(COMMAND_ID), "track": obj("Track 对象 {id, events:[…]}；同 ID 替换整轨，其他 ID 新增；带 bars 时 events 只需这一段的音符"), "bars": pair("可选：分段替换的小节范围 [起, 止]（从 1 起，闭区间）；events 必须都落在这一段内"), "label": so("版本标签")}),
             &["project_id", "track"],
             false,
         ),

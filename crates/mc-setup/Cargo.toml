@@ -1,6 +1,6 @@
 [package]
 name = "mc-setup"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III 安装程序：把程序、界面与全量音色库安装到本机并创建快捷方式"
 

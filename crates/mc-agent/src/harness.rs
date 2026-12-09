@@ -104,7 +104,7 @@ pub struct Outcome {
 }
 
 /// 工具调用结果里是否带工程修改
-fn result_changed_project(name: &str, result: &Value) -> bool {
+pub(crate) fn result_changed_project(name: &str, result: &Value) -> bool {
     if !MUTATING_TOOLS.contains(&name) {
         return false;
     }
@@ -420,7 +420,7 @@ pub fn run(ctx: &Arc<ToolContext>, job: Arc<Job>, client: LlmClient, cfg: Config
                 } else {
                     format!("上一次写操作失败：{last_error}。请先按提示修正。")
                 };
-                messages.push(json!({"role": "user", "content": format!("你还没有把修改写入工程。{prev}\n现在只提供写操作工具，请立刻调用其中一个（save 由内核自动补 true）：\n- 简单编辑（移调 / 升降八度 / 换音色 / 力度 / 连奏断奏 / 量化 / 加混响）：music_edit_track(project_id=当前项目, track_id=目标轨, instruction=用户的编辑要求)\n- 整轨替换：music_put_track(project_id=当前项目, track={{id: 目标轨 id, events: [...]}})\n- 润色：music_polish(project_id=当前项目, preset=… 或 operations=…)\n- 新写一首：music_compose(project_id=当前项目, replace=true, spec=…)\n不要再只回复文字，也不要重复读取同样的内容。")}));
+                messages.push(json!({"role": "user", "content": format!("你还没有把修改写入工程。{prev}\n你不能要求用户提供乐谱 JSON 或任何数据——只能通过工具读取；工具结果被省略或只给了一段时，用 music_projects(project_id, track_id, bars=[起, 止]) 按小节段读取（每段 ≤ 32 小节）。\n现在只提供写操作工具，请立刻调用其中一个（save 由内核自动补 true）：\n- 简单编辑（移调 / 升降八度 / 换音色 / 力度 / 连奏断奏 / 量化 / 加混响）：music_edit_track(project_id=当前项目, track_id=目标轨, instruction=用户的编辑要求)\n- 整轨替换：music_put_track(project_id=当前项目, track={{id: 目标轨 id, events: [...]}})；长轨分段：music_put_track(project_id=当前项目, track={{id, events}}, bars=[起, 止])\n- 润色：music_polish(project_id=当前项目, preset=… 或 operations=…)\n- 新写一首：music_compose(project_id=当前项目, replace=true, spec=…)\n不要再只回复文字，也不要重复读取同样的内容。")}));
                 continue;
             }
             return Ok(Outcome { final_text, steps, rounds: round + 1, model, blocked, committed, nudges, last_error });
@@ -501,6 +501,8 @@ pub fn run(ctx: &Arc<ToolContext>, job: Arc<Job>, client: LlmClient, cfg: Config
             };
             job.log_step("tool", format!("{} {}", name, if step_json["ok"].as_bool().unwrap_or(false) { "✓".to_string() } else { format!("✗ {}", step_json["error"].as_str().unwrap_or("")) }), Some(step_json.clone()));
             steps.push(step_json);
+            // 回填给模型的工具结果也做大小控制（整谱 / 整工程太长会把上下文撑爆：又慢又贵，还容易把细节省略掉）
+            let content = crate::llm::compact_result(&content, 48_000);
             messages.push(json!({"role": "tool", "tool_call_id": call_id, "content": content.to_string()}));
             if truncated_args {
                 truncated += 1;

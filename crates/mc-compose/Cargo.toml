@@ -1,6 +1,6 @@
 [package]
 name = "mc-compose"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — 作曲引擎：和声、调色板、节奏、旋律、编曲、润色、音轨编辑"
 

@@ -1,6 +1,6 @@
 [package]
 name = "mc-host"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — 主机：HTTP 服务 / 工具网关 / MCP stdio / CLI"
 default-run = "music-composer-iii"

@@ -1,6 +1,6 @@
 [package]
 name = "mc-render"
-version = "0.1.13"
+version = "0.1.14"
 edition = "2021"
 description = "Music Composer III — 离线合成渲染为 WAV（纯 Rust，无依赖）"
 
